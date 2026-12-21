@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import {
   X,
   Loader2,
-  Lock,
   Crown,
   Play,
   Image as ImageIcon,
@@ -99,9 +98,6 @@ const Gallery = () => {
           </div>
 
           <div className="gallery-portal-actions">
-            <Link to="/admin" className="portal-icon-btn" title="Admin Dashboard">
-              <Lock size={18} />
-            </Link>
             <Link
               to="/super-admin"
               className="owner-portal-pill"

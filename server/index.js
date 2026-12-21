@@ -8,6 +8,7 @@ const {
   requireOwnerAuth,
   validateMediaPayload
 } = require('../api/superAdminAuth.cjs');
+const { validateAdvanceBookingPayload, formatAdvanceBookingEmail } = require('../api/advanceBookingUtils.cjs');
 require('dotenv').config();
 
 const app = express();
@@ -33,6 +34,36 @@ const designSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 const Design = mongoose.model('Design', designSchema);
+
+// Advance Booking Schema (Bridal 1k & 5-Person Combo 2k)
+const advanceBookingSchema = new mongoose.Schema({
+  bookingCode: { type: String, required: true, unique: true },
+  packageId: { type: String, enum: ['bridal-1k', 'combo-2k'], required: true },
+  packageName: { type: String, required: true },
+  advanceAmount: { type: Number, required: true },
+  peopleCount: { type: Number, required: true },
+  peopleDetails: [
+    {
+      name: { type: String, required: true },
+      style: { type: String, default: 'Arabic' }
+    }
+  ],
+  customerName: { type: String, required: true },
+  countryCode: { type: String, default: '+91' },
+  phone: { type: String, required: true },
+  email: { type: String, default: '' },
+  eventDate: { type: String, required: true },
+  location: { type: String, default: '' },
+  upiReference: { type: String, default: '' },
+  paymentStatus: {
+    type: String,
+    enum: ['pending_whatsapp_upi', 'utr_submitted'],
+    default: 'pending_whatsapp_upi'
+  },
+  notes: { type: String, default: '' },
+  createdAt: { type: Date, default: Date.now }
+});
+const AdvanceBooking = mongoose.model('AdvanceBooking', advanceBookingSchema);
 
 // Email Configuration
 const transporter = nodemailer.createTransport({
@@ -145,6 +176,43 @@ const sendInquiryEmail = async (req, res) => {
     res.status(500).json({ error: 'Failed to send email' });
   }
 };
+
+app.post('/api/advance-bookings', async (req, res) => {
+  const validated = validateAdvanceBookingPayload(req.body || {});
+  if (validated.error) {
+    return res.status(400).json({ error: validated.error });
+  }
+
+  let savedToDb = false;
+  if (mongoose.connection.readyState === 1) {
+    try {
+      const bookingDoc = new AdvanceBooking(validated);
+      await bookingDoc.save();
+      savedToDb = true;
+    } catch (err) {
+      console.error('Advance booking save error:', err.message);
+    }
+  }
+
+  if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+    try {
+      await transporter.sendMail({
+        from: process.env.EMAIL_USER,
+        to: process.env.EMAIL_RECEIVER || process.env.EMAIL_USER,
+        subject: `Advance Booking ${validated.bookingCode} - ${validated.packageName} (₹${validated.advanceAmount})`,
+        text: formatAdvanceBookingEmail(validated)
+      });
+    } catch (err) {
+      console.error('Advance booking email error:', err.message);
+    }
+  }
+
+  res.status(201).json({
+    success: true,
+    savedToDb,
+    booking: validated
+  });
+});
 
 app.post('/api/contact', sendInquiryEmail);
 app.post('/api/send-email', sendInquiryEmail);

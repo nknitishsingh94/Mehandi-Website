@@ -19,6 +19,7 @@ const Navbar = () => {
     { name: 'Home', href: '#home' },
     { name: 'Services', href: '#services' },
     { name: 'Gallery', href: '#gallery' },
+    { name: 'Advance Pay', href: '#advance-booking' },
     { name: 'About', href: '#about' },
     { name: 'Contact', href: '#contact' }
   ];
@@ -45,7 +46,7 @@ const Navbar = () => {
                   {link.name}
                 </a>
               ))}
-              <a href="#contact" className="btn btn-primary btn-sm">
+              <a href="#advance-booking" className="btn btn-primary btn-sm">
                 Book Now
               </a>
             </div>
@@ -121,7 +122,7 @@ const Navbar = () => {
                   </a>
                 ))}
                 <a
-                  href="#contact"
+                  href="#advance-booking"
                   onClick={() => setIsOpen(false)}
                   className="btn btn-primary mt-6"
                 >

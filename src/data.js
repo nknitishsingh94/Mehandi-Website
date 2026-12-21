@@ -1,10 +1,10 @@
 export const SITE_DATA = {
   name: "Mohit",
-  phone: "+91 87959 19866",
+  phone: "+91 96964 28662",
   email: "nknitishsingh94@gmail.com",
   location: "Fazilnagar, Kushinagar, India",
   socials: {
-    instagram: "mohit_mehandi",
+    instagram: "mohitt8167",
     facebook: "#",
     twitter: "#"
   },
@@ -49,6 +49,42 @@ export const SITE_DATA = {
       { label: "Happy Brides", value: "500+" },
       { label: "Years Experience", value: "3+" },
       { label: "Organic Mehandi", value: "100%" }
+    ]
+  },
+  advancePayment: {
+    upiId: import.meta.env.VITE_UPI_ID || "",
+    payeeName: "Mohit Mehandi",
+    packages: [
+      {
+        id: "bridal-1k",
+        name: "Bridal Advance Booking",
+        badge: "Bridal Special",
+        advanceAmount: 1000,
+        advanceDisplay: "₹1,000",
+        peopleCount: 1,
+        summary: "Lock your wedding Mehandi date with a ₹1,000 advance booking.",
+        highlights: [
+          "Priority wedding date confirmation",
+          "Full-hand & feet intricate bridal mehandi",
+          "100% organic hand-mixed dark-stain henna",
+          "₹1,000 advance adjusted in final bridal bill"
+        ]
+      },
+      {
+        id: "combo-2k",
+        name: "5-Person Combo Booking",
+        badge: "Combo • 5 People",
+        advanceAmount: 2000,
+        advanceDisplay: "₹2,000",
+        peopleCount: 5,
+        summary: "Book Mehandi for 5 people together with a ₹2,000 advance booking.",
+        highlights: [
+          "Covers 5 people in one group booking",
+          "Custom Bridal, Arabic, Floral & festive styles",
+          "Ideal for family, sisters & bridesmaids",
+          "₹2,000 advance adjusted in final combo bill"
+        ]
+      }
     ]
   }
 };

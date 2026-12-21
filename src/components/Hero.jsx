@@ -59,8 +59,8 @@ const Hero = () => {
             transition={{ duration: 0.8, delay: 0.45 }}
             className="hero-actions"
           >
-            <a href="#contact" className="btn btn-gold">
-              <Calendar size={18} /> Book an Appointment
+            <a href="#advance-booking" className="btn btn-gold">
+              <Calendar size={18} /> Book Advance Slot
             </a>
             <a href="#gallery" className="btn btn-glass">
               <Images size={18} /> View Gallery
