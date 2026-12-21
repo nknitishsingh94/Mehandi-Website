@@ -493,14 +493,25 @@ function AdminDashboard() {
           <div className="admin-gallery-grid">
             {designs.map(design => (
               <div key={design._id} className="admin-gallery-card">
-                <img 
-                  src={design.src} 
-                  alt={design.title} 
-                  className="admin-gallery-img"
-                  onError={(e) => {
-                    e.target.src = 'https://images.unsplash.com/photo-1590075865003-e48277faa558?w=500'; // Fallback
-                  }}
-                />
+                {design.mediaType === 'video' || /^data:video\//i.test(design.src || '') || /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(design.src || '') ? (
+                  <video
+                    src={design.src}
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="admin-gallery-img"
+                  />
+                ) : (
+                  <img 
+                    src={design.src} 
+                    alt={design.title} 
+                    className="admin-gallery-img"
+                    onError={(e) => {
+                      e.target.src = 'https://images.unsplash.com/photo-1590075865003-e48277faa558?w=500'; // Fallback
+                    }}
+                  />
+                )}
                 <div className="admin-card-overlay">
                   <h3 className="admin-card-title">{design.title}</h3>
                 </div>

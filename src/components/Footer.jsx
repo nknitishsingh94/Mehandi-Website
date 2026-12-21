@@ -1,5 +1,5 @@
-import React from 'react';
-import { Heart, Camera, MessageSquare, MapPin, Mail, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Camera, MessageSquare, MapPin, Mail, Phone, Crown } from 'lucide-react';
 import { SITE_DATA } from '../data';
 
 const Footer = () => {
@@ -83,6 +83,20 @@ const Footer = () => {
               <br />
               <span style={{ letterSpacing: '1px' }}>CRAFTED WITH PRECISION</span>
             </p>
+            <Link
+              to="/super-admin"
+              style={{
+                marginTop: '12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '0.78rem',
+                color: '#d4af37',
+                opacity: 0.75
+              }}
+            >
+              <Crown size={13} /> Owner Super Admin
+            </Link>
           </div>
         </div>
       </div>

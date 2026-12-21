@@ -3,11 +3,19 @@ import nodemailer from 'nodemailer';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
+import superAdminAuth from './superAdminAuth.cjs';
+
+const {
+  verifyOwnerPassword,
+  createOwnerToken,
+  requireOwnerAuth,
+  validateMediaPayload
+} = superAdminAuth;
 
 dotenv.config();
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '6mb' }));
 app.use(cors());
 
 // MongoDB Connection Logic
@@ -38,6 +46,8 @@ const connectDB = async () => {
 const designSchema = new mongoose.Schema({
   src: { type: String, required: true },
   title: { type: String, required: true },
+  mediaType: { type: String, enum: ['image', 'video'], default: 'image' },
+  addedBy: { type: String, default: 'admin' },
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -133,6 +143,44 @@ app.post('/api/reviews', async (req, res) => {
   }
 });
 
+app.post('/api/super-admin/login', (req, res) => {
+  const { password } = req.body || {};
+  if (!verifyOwnerPassword(password)) {
+    return res.status(401).json({ error: 'Invalid owner password' });
+  }
+  res.json({ success: true, token: createOwnerToken() });
+});
+
+app.get('/api/super-admin/verify', requireOwnerAuth, (req, res) => {
+  res.json({ authenticated: true, role: 'owner' });
+});
+
+// Super Admin (Owner-Only): Strictly Adding Images & Videos Only
+app.post('/api/super-admin/media', requireOwnerAuth, async (req, res) => {
+  const validated = validateMediaPayload(req.body || {});
+  if (validated.error) {
+    return res.status(400).json({ error: validated.error });
+  }
+
+  await connectDB();
+  if (!isConnected) {
+    return res.status(503).json({ error: 'Database not configured' });
+  }
+
+  try {
+    const newDesign = new Design({
+      title: validated.title,
+      src: validated.src,
+      mediaType: validated.mediaType,
+      addedBy: 'super-admin'
+    });
+    await newDesign.save();
+    res.status(201).json({ success: true, design: newDesign });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to save media' });
+  }
+});
+
 app.post('/api/designs', async (req, res) => {
   await connectDB();
   if (!isConnected) {
@@ -140,8 +188,12 @@ app.post('/api/designs', async (req, res) => {
   }
 
   try {
-    const { src, title } = req.body;
-    const newDesign = new Design({ src, title });
+    const { src, title, mediaType } = req.body;
+    const newDesign = new Design({
+      src,
+      title,
+      mediaType: mediaType === 'video' ? 'video' : 'image'
+    });
     await newDesign.save();
     res.json({ success: true, design: newDesign });
   } catch (err) {

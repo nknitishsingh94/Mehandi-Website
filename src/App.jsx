@@ -1,7 +1,7 @@
-import React from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import MainSite from './pages/MainSite'
 import AdminDashboard from './pages/AdminDashboard'
+import SuperAdmin from './pages/SuperAdmin'
 
 function App() {
   return (
@@ -12,6 +12,10 @@ function App() {
         
         {/* Admin Dashboard (Hidden Route) */}
         <Route path="/admin" element={<AdminDashboard />} />
+
+        {/* Owner-Only Super Admin (Add Images & Videos Only) */}
+        <Route path="/super-admin" element={<SuperAdmin />} />
+        <Route path="/superadmin" element={<SuperAdmin />} />
       </Routes>
     </Router>
   )

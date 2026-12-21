@@ -1,4 +1,5 @@
-import React from 'react'
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Hero from '../components/Hero'
 import Services from '../components/Services'
@@ -8,6 +9,16 @@ import Contact from '../components/Contact'
 import Footer from '../components/Footer'
 
 function MainSite() {
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) return;
+    const target = document.getElementById(hash.replace('#', ''));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [hash]);
+
   return (
     <div className="app">
       <Navbar />
