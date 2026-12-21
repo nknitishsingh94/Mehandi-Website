@@ -14,7 +14,8 @@ import {
   EyeOff,
   ArrowLeft,
   Sparkles,
-  X
+  X,
+  ShieldCheck
 } from 'lucide-react';
 
 const TOKEN_STORAGE_KEY = 'superAdminToken';
@@ -33,7 +34,10 @@ const readFileAsDataUrl = (file) =>
 
 const compressImageToDataUrl = async (file) => {
   const rawDataUrl = await readFileAsDataUrl(file);
-  if (file.type === 'image/gif' || (file.size <= 900 * 1024 && rawDataUrl.length <= MAX_DATA_URL_LENGTH)) {
+  if (
+    file.type === 'image/gif' ||
+    (file.size <= 900 * 1024 && rawDataUrl.length <= MAX_DATA_URL_LENGTH)
+  ) {
     return rawDataUrl;
   }
 
@@ -200,7 +204,8 @@ function SuperAdmin() {
     if (mediaType === 'video' && file.size > MAX_VIDEO_BYTES) {
       setFeedback({
         type: 'error',
-        message: 'Direct video upload supports clips up to 3.2 MB. For larger HD videos, use the Paste URL option.'
+        message:
+          'Direct video upload supports clips up to 3.2 MB. For larger HD videos, use the Paste Video URL option.'
       });
       return;
     }
@@ -291,7 +296,7 @@ function SuperAdmin() {
       if (fileInputRef.current) fileInputRef.current.value = '';
       setFeedback({
         type: 'success',
-        message: `${mediaType === 'video' ? 'Video' : 'Image'} added to Gallery successfully!`
+        message: `${mediaType === 'video' ? 'Video' : 'Image'} published to Gallery successfully!`
       });
     } catch {
       setFeedback({ type: 'error', message: 'Network error while saving. Please try again.' });
@@ -303,9 +308,9 @@ function SuperAdmin() {
   const styles = `
     .sa-page {
       min-height: 100vh;
-      background: radial-gradient(circle at top right, #231810 0%, #0c0a09 55%);
+      background: radial-gradient(circle at top right, #2a1b12 0%, #120d0a 52%, #0c0908 100%);
       color: #fafaf9;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
     .sa-center-wrap {
       min-height: 100vh;
@@ -316,12 +321,12 @@ function SuperAdmin() {
     }
     .sa-login-card {
       width: 100%;
-      max-width: 430px;
-      background: #1c1917;
-      border: 1px solid rgba(212, 175, 55, 0.28);
-      border-radius: 24px;
-      padding: 40px 32px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      max-width: 440px;
+      background: rgba(27, 21, 18, 0.94);
+      border: 1px solid rgba(232, 199, 118, 0.28);
+      border-radius: 26px;
+      padding: 42px 34px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
       text-align: center;
     }
     .sa-owner-badge {
@@ -330,23 +335,23 @@ function SuperAdmin() {
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      color: #e7c555;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      background: rgba(200, 155, 60, 0.14);
+      border: 1px solid rgba(232, 199, 118, 0.35);
+      color: #e8c776;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       margin-bottom: 16px;
     }
     .sa-login-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 2rem;
-      color: #d4af37;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2.15rem;
+      color: #e8c776;
       margin-bottom: 8px;
     }
     .sa-login-sub {
-      color: #a8a29e;
+      color: #b8aba2;
       font-size: 0.92rem;
       margin-bottom: 28px;
     }
@@ -356,9 +361,9 @@ function SuperAdmin() {
     }
     .sa-label {
       display: block;
-      color: #e7e5e4;
+      color: #e7ded7;
       font-size: 0.85rem;
-      font-weight: 500;
+      font-weight: 600;
       margin-bottom: 8px;
     }
     .sa-input-wrap {
@@ -368,37 +373,37 @@ function SuperAdmin() {
     }
     .sa-input {
       width: 100%;
-      background: #0c0a09;
-      border: 1px solid #44403c;
+      background: #0e0a08;
+      border: 1px solid #423731;
       color: #fafaf9;
       padding: 13px 16px;
       border-radius: 12px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-family: inherit;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .sa-input:focus {
       outline: none;
-      border-color: #d4af37;
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.16);
+      border-color: #c89b3c;
+      box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.16);
     }
     .sa-eye-btn {
       position: absolute;
       right: 12px;
       background: none;
       border: none;
-      color: #a8a29e;
+      color: #a8998f;
       cursor: pointer;
       display: flex;
       padding: 4px;
     }
-    .sa-eye-btn:hover { color: #d4af37; }
+    .sa-eye-btn:hover { color: #e8c776; }
     .sa-btn-gold {
       width: 100%;
-      background: linear-gradient(135deg, #8b4513 0%, #d4af37 100%);
+      background: linear-gradient(135deg, #8b4513 0%, #c89b3c 100%);
       color: #ffffff;
-      font-weight: 600;
-      font-size: 1rem;
+      font-weight: 700;
+      font-size: 0.98rem;
       padding: 14px 20px;
       border: none;
       border-radius: 12px;
@@ -407,10 +412,11 @@ function SuperAdmin() {
       align-items: center;
       justify-content: center;
       gap: 8px;
+      box-shadow: 0 10px 25px rgba(139, 69, 19, 0.35);
       transition: opacity 0.2s, transform 0.15s;
     }
     .sa-btn-gold:hover:not(:disabled) {
-      opacity: 0.94;
+      opacity: 0.95;
       transform: translateY(-1px);
     }
     .sa-btn-gold:disabled {
@@ -421,17 +427,17 @@ function SuperAdmin() {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: #a8a29e;
+      color: #b8aba2;
       font-size: 0.88rem;
-      margin-top: 20px;
+      margin-top: 22px;
       transition: color 0.2s;
     }
-    .sa-back-link:hover { color: #d4af37; }
+    .sa-back-link:hover { color: #e8c776; }
     .sa-nav {
-      background: rgba(28, 25, 23, 0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid #2e2a24;
-      padding: 16px 24px;
+      background: rgba(20, 16, 14, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(232, 199, 118, 0.18);
+      padding: 14px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -447,24 +453,26 @@ function SuperAdmin() {
       gap: 12px;
     }
     .sa-nav-icon {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #8b4513 0%, #d4af37 100%);
+      background: linear-gradient(135deg, #8b4513 0%, #c89b3c 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
+      box-shadow: 0 6px 16px rgba(139, 69, 19, 0.3);
     }
     .sa-nav-title {
-      font-family: 'Playfair Display', serif;
+      font-family: 'Playfair Display', Georgia, serif;
       font-size: 1.35rem;
-      color: #d4af37;
+      color: #e8c776;
       margin: 0;
+      line-height: 1.15;
     }
     .sa-nav-sub {
       font-size: 0.78rem;
-      color: #a8a29e;
+      color: #b8aba2;
     }
     .sa-nav-actions {
       display: flex;
@@ -474,174 +482,149 @@ function SuperAdmin() {
     .sa-pill-link {
       padding: 8px 16px;
       border-radius: 999px;
-      border: 1px solid #44403c;
-      color: #e7e5e4;
-      font-size: 0.86rem;
+      border: 1px solid #423731;
+      color: #efe8e2;
+      font-size: 0.85rem;
+      font-weight: 500;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: border-color 0.2s, color 0.2s;
     }
     .sa-pill-link:hover {
-      border-color: #d4af37;
-      color: #d4af37;
+      border-color: #c89b3c;
+      color: #e8c776;
     }
     .sa-logout-btn {
-      background: none;
-      border: none;
-      color: #a8a29e;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.24);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: #fca5a5;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.2s;
     }
-    .sa-logout-btn:hover { color: #ef4444; }
+    .sa-logout-btn:hover { background: rgba(239, 68, 68, 0.18); }
     .sa-main {
-      max-width: 780px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 36px 20px 64px;
+      padding: 34px 22px 64px;
+    }
+    .sa-workspace-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 26px;
+      align-items: start;
     }
     .sa-studio-card {
-      background: #1c1917;
-      border: 1px solid #2e2a24;
+      background: #1a1411;
+      border: 1px solid rgba(232, 199, 118, 0.16);
       border-radius: 24px;
-      padding: 32px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      padding: 30px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
     }
     .sa-studio-header {
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .sa-studio-header h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.75rem;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.72rem;
       color: #fafaf9;
       margin-bottom: 6px;
     }
     .sa-studio-header p {
-      color: #a8a29e;
+      color: #b8aba2;
       font-size: 0.92rem;
     }
     .sa-type-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
     .sa-type-tab {
-      background: #0c0a09;
-      border: 1px solid #35302c;
-      color: #a8a29e;
-      padding: 14px 16px;
+      background: #0e0a08;
+      border: 1px solid #352c27;
+      color: #b8aba2;
+      padding: 13px 16px;
       border-radius: 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 9px;
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       transition: all 0.2s;
     }
     .sa-type-tab.active {
-      background: rgba(212, 175, 55, 0.14);
-      border-color: #d4af37;
-      color: #f3d26b;
-      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.2);
+      background: rgba(200, 155, 60, 0.15);
+      border-color: #c89b3c;
+      color: #f3d68a;
+      box-shadow: 0 0 0 1px rgba(200, 155, 60, 0.2);
     }
     .sa-mode-switch {
       display: inline-flex;
-      background: #0c0a09;
+      background: #0e0a08;
       padding: 4px;
       border-radius: 12px;
-      border: 1px solid #2e2a24;
+      border: 1px solid #352c27;
       margin-bottom: 18px;
       gap: 4px;
     }
     .sa-mode-btn {
       background: transparent;
       border: none;
-      color: #a8a29e;
-      padding: 8px 16px;
+      color: #b8aba2;
+      padding: 8px 15px;
       border-radius: 9px;
       cursor: pointer;
-      font-size: 0.86rem;
-      font-weight: 500;
+      font-size: 0.85rem;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       transition: all 0.2s;
     }
     .sa-mode-btn.active {
-      background: #292524;
-      color: #d4af37;
+      background: #2b221d;
+      color: #e8c776;
     }
     .sa-dropzone {
-      border: 2px dashed #44403c;
+      border: 2px dashed #4a3d35;
       border-radius: 16px;
-      padding: 30px 20px;
+      padding: 28px 18px;
       text-align: center;
-      background: rgba(12, 10, 9, 0.65);
+      background: rgba(14, 10, 8, 0.72);
       cursor: pointer;
       transition: border-color 0.2s, background 0.2s;
       margin-bottom: 18px;
     }
     .sa-dropzone.dragging, .sa-dropzone:hover {
-      border-color: #d4af37;
-      background: rgba(212, 175, 55, 0.06);
+      border-color: #c89b3c;
+      background: rgba(200, 155, 60, 0.07);
     }
     .sa-dropzone-icon {
       width: 48px;
       height: 48px;
       margin: 0 auto 10px;
       border-radius: 50%;
-      background: rgba(212, 175, 55, 0.12);
-      color: #d4af37;
+      background: rgba(200, 155, 60, 0.14);
+      color: #e8c776;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .sa-hint {
-      color: #a8a29e;
+      color: #9e8f85;
       font-size: 0.8rem;
       margin-top: 6px;
     }
-    .sa-preview-box {
-      position: relative;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid #44403c;
-      background: #0c0a09;
-      margin-bottom: 20px;
-    }
-    .sa-preview-media {
-      width: 100%;
-      max-height: 320px;
-      object-fit: contain;
-      display: block;
-      background: #000;
-    }
-    .sa-preview-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      background: #171412;
-      border-top: 1px solid #2e2a24;
-      font-size: 0.82rem;
-      color: #d6d3d1;
-    }
-    .sa-clear-btn {
-      background: none;
-      border: none;
-      color: #a8a29e;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.82rem;
-    }
-    .sa-clear-btn:hover { color: #ef4444; }
     .sa-alert {
       display: flex;
       align-items: flex-start;
@@ -662,30 +645,116 @@ function SuperAdmin() {
       border: 1px solid rgba(34, 197, 94, 0.35);
       color: #86efac;
     }
+    .sa-preview-panel {
+      background: #1a1411;
+      border: 1px solid rgba(232, 199, 118, 0.16);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.4);
+    }
+    .sa-preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .sa-preview-head h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.2rem;
+      color: #e8c776;
+    }
+    .sa-card-mockup {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 4 / 5;
+      background: #0e0a08;
+      border: 1px solid rgba(232, 199, 118, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sa-card-mockup img,
+    .sa-card-mockup video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sa-card-mockup-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 24px 18px 16px;
+      background: linear-gradient(to top, rgba(14, 10, 8, 0.9) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .sa-card-mockup-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: #ffffff;
+      font-size: 1.15rem;
+    }
+    .sa-card-empty {
+      text-align: center;
+      padding: 28px;
+      color: #8f8077;
+    }
+    .sa-preview-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: #b8aba2;
+    }
+    .sa-clear-btn {
+      background: none;
+      border: none;
+      color: #fca5a5;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+    }
+    .sa-rules-note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(200, 155, 60, 0.08);
+      border: 1px solid rgba(200, 155, 60, 0.2);
+      color: #d7c7b8;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .sa-session-list {
-      margin-top: 28px;
+      margin-top: 32px;
     }
     .sa-session-title {
-      font-size: 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #a8a29e;
+      letter-spacing: 0.1em;
+      color: #b8aba2;
       margin-bottom: 14px;
     }
     .sa-session-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
     }
     .sa-session-card {
-      background: #1c1917;
-      border: 1px solid #2e2a24;
-      border-radius: 14px;
+      background: #1a1411;
+      border: 1px solid rgba(232, 199, 118, 0.16);
+      border-radius: 16px;
       overflow: hidden;
     }
     .sa-session-thumb {
       width: 100%;
-      height: 140px;
+      height: 150px;
       object-fit: cover;
       display: block;
       background: #000;
@@ -705,16 +774,22 @@ function SuperAdmin() {
       text-overflow: ellipsis;
     }
     .sa-type-pill {
-      font-size: 0.7rem;
-      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(212, 175, 55, 0.15);
-      color: #e7c555;
+      background: rgba(200, 155, 60, 0.16);
+      color: #e8c776;
       text-transform: uppercase;
       flex-shrink: 0;
     }
+    @media (max-width: 880px) {
+      .sa-workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
     @media (max-width: 600px) {
-      .sa-studio-card { padding: 22px 18px; }
+      .sa-studio-card, .sa-preview-panel { padding: 20px 16px; }
       .sa-type-tabs { grid-template-columns: 1fr; }
     }
   `;
@@ -724,7 +799,7 @@ function SuperAdmin() {
       <div className="sa-page">
         <style dangerouslySetInnerHTML={{ __html: styles }} />
         <div className="sa-center-wrap">
-          <div style={{ textAlign: 'center', color: '#d4af37' }}>
+          <div style={{ textAlign: 'center', color: '#e8c776' }}>
             <Loader2 size={36} className="animate-spin" style={{ margin: '0 auto 12px' }} />
             <p>Verifying Owner Access...</p>
           </div>
@@ -814,263 +889,300 @@ function SuperAdmin() {
             <Crown size={20} />
           </div>
           <div>
-            <h1 className="sa-nav-title">Super Admin</h1>
+            <h1 className="sa-nav-title">Super Admin Studio</h1>
             <div className="sa-nav-sub">Owner Only • Add Images &amp; Videos Only</div>
           </div>
         </div>
 
         <div className="sa-nav-actions">
-          <Link to="/" className="sa-pill-link">
-            <Sparkles size={15} /> View Website
+          <Link to="/#gallery" className="sa-pill-link">
+            <Sparkles size={15} /> View Gallery
           </Link>
           <button type="button" onClick={handleLogout} className="sa-logout-btn">
-            <LogOut size={17} /> Logout
+            <LogOut size={16} /> Logout
           </button>
         </div>
       </nav>
 
       <main className="sa-main">
-        <section className="sa-studio-card">
-          <div className="sa-studio-header">
-            <div className="sa-owner-badge" style={{ marginBottom: '12px' }}>
-              <Crown size={13} /> Owner Media Studio
-            </div>
-            <h2>Add Image or Video</h2>
-            <p>
-              Upload a Mehandi photo or video from your device, or paste a direct image/video link
-              to publish it straight to the gallery.
-            </p>
-          </div>
-
-          {/* Media Type Selector: Strictly Image or Video */}
-          <div className="sa-type-tabs" role="tablist" aria-label="Media type">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mediaType === 'image'}
-              className={`sa-type-tab ${mediaType === 'image' ? 'active' : ''}`}
-              onClick={() => switchMediaType('image')}
-            >
-              <ImageIcon size={20} /> Add Image
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mediaType === 'video'}
-              className={`sa-type-tab ${mediaType === 'video' ? 'active' : ''}`}
-              onClick={() => switchMediaType('video')}
-            >
-              <Video size={20} /> Add Video
-            </button>
-          </div>
-
-          {/* Source Mode Switch: Device Upload or URL Paste */}
-          <div className="sa-mode-switch">
-            <button
-              type="button"
-              className={`sa-mode-btn ${inputMode === 'upload' ? 'active' : ''}`}
-              onClick={() => switchInputMode('upload')}
-            >
-              <Upload size={15} /> Upload from Device
-            </button>
-            <button
-              type="button"
-              className={`sa-mode-btn ${inputMode === 'url' ? 'active' : ''}`}
-              onClick={() => switchInputMode('url')}
-            >
-              <Link2 size={15} /> Paste {mediaType === 'video' ? 'Video' : 'Image'} URL
-            </button>
-          </div>
-
-          {feedback.message && (
-            <div className={`sa-alert ${feedback.type === 'success' ? 'success' : 'error'}`}>
-              {feedback.type === 'success' ? (
-                <CheckCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-              ) : (
-                <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
-              )}
-              <div>
-                <span>{feedback.message}</span>
-                {feedback.type === 'success' && (
-                  <div style={{ marginTop: '6px' }}>
-                    <Link to="/#gallery" style={{ color: '#d4af37', textDecoration: 'underline' }}>
-                      Open Gallery on Website &rarr;
-                    </Link>
-                  </div>
-                )}
+        <div className="sa-workspace-grid">
+          <section className="sa-studio-card">
+            <div className="sa-studio-header">
+              <div className="sa-owner-badge" style={{ marginBottom: '12px' }}>
+                <Crown size={13} /> Owner Media Uploader
               </div>
-            </div>
-          )}
-
-          <form onSubmit={handlePublish}>
-            <div className="sa-field-group">
-              <label className="sa-label" htmlFor="media-title">
-                {mediaType === 'video' ? 'Video Title' : 'Image Title'}
-              </label>
-              <input
-                id="media-title"
-                type="text"
-                className="sa-input"
-                placeholder={
-                  mediaType === 'video'
-                    ? 'e.g. Royal Bridal Mehandi Reel'
-                    : 'e.g. Intricate Bridal Hand Design'
-                }
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                maxLength={120}
-                required
-              />
+              <h2>Add Image or Video</h2>
+              <p>
+                Publish new Mehandi photos or reels directly to the public portfolio.
+              </p>
             </div>
 
-            {inputMode === 'upload' ? (
-              <div className="sa-field-group">
-                <label className="sa-label">
-                  Select {mediaType === 'video' ? 'Video File' : 'Image File'}
-                </label>
-                <div
-                  className={`sa-dropzone ${isDragging ? 'dragging' : ''}`}
-                  onClick={() => fileInputRef.current?.click()}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    const droppedFile = e.dataTransfer.files?.[0];
-                    handleSelectedFile(droppedFile);
-                  }}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept={mediaType === 'image' ? IMAGE_ACCEPT : VIDEO_ACCEPT}
-                    style={{ display: 'none' }}
-                    onChange={(e) => handleSelectedFile(e.target.files?.[0])}
-                  />
-                  <div className="sa-dropzone-icon">
-                    {processingFile ? (
-                      <Loader2 size={22} className="animate-spin" />
-                    ) : mediaType === 'video' ? (
-                      <Video size={22} />
-                    ) : (
-                      <ImageIcon size={22} />
-                    )}
-                  </div>
-                  <div style={{ fontWeight: 600, color: '#fafaf9' }}>
-                    {processingFile
-                      ? 'Preparing file...'
-                      : `Click to browse or drop ${mediaType === 'video' ? 'a video' : 'an image'} here`}
-                  </div>
-                  <div className="sa-hint">
-                    {mediaType === 'video'
-                      ? 'MP4, WEBM, MOV up to 3.2 MB (use Paste URL for larger videos)'
-                      : 'JPG, PNG, WEBP, GIF (auto-optimized for fast gallery loading)'}
-                  </div>
+            <div className="sa-type-tabs" role="tablist" aria-label="Media type">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mediaType === 'image'}
+                className={`sa-type-tab ${mediaType === 'image' ? 'active' : ''}`}
+                onClick={() => switchMediaType('image')}
+              >
+                <ImageIcon size={19} /> Add Image
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mediaType === 'video'}
+                className={`sa-type-tab ${mediaType === 'video' ? 'active' : ''}`}
+                onClick={() => switchMediaType('video')}
+              >
+                <Video size={19} /> Add Video
+              </button>
+            </div>
+
+            <div className="sa-mode-switch">
+              <button
+                type="button"
+                className={`sa-mode-btn ${inputMode === 'upload' ? 'active' : ''}`}
+                onClick={() => switchInputMode('upload')}
+              >
+                <Upload size={15} /> Upload from Device
+              </button>
+              <button
+                type="button"
+                className={`sa-mode-btn ${inputMode === 'url' ? 'active' : ''}`}
+                onClick={() => switchInputMode('url')}
+              >
+                <Link2 size={15} /> Paste {mediaType === 'video' ? 'Video' : 'Image'} URL
+              </button>
+            </div>
+
+            {feedback.message && (
+              <div className={`sa-alert ${feedback.type === 'success' ? 'success' : 'error'}`}>
+                {feedback.type === 'success' ? (
+                  <CheckCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+                ) : (
+                  <AlertCircle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+                )}
+                <div>
+                  <span>{feedback.message}</span>
+                  {feedback.type === 'success' && (
+                    <div style={{ marginTop: '6px' }}>
+                      <Link to="/#gallery" style={{ color: '#e8c776', textDecoration: 'underline' }}>
+                        Open Gallery on Website &rarr;
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </div>
-            ) : (
+            )}
+
+            <form onSubmit={handlePublish}>
               <div className="sa-field-group">
-                <label className="sa-label" htmlFor="media-url">
-                  {mediaType === 'video' ? 'Direct Video URL' : 'Direct Image URL'}
+                <label className="sa-label" htmlFor="media-title">
+                  {mediaType === 'video' ? 'Video Title' : 'Image Title'}
                 </label>
                 <input
-                  id="media-url"
-                  type="url"
+                  id="media-title"
+                  type="text"
                   className="sa-input"
                   placeholder={
                     mediaType === 'video'
-                      ? 'https://example.com/bridal-mehandi.mp4'
-                      : 'https://i.ibb.co/.../mehandi-design.jpg'
+                      ? 'e.g. Royal Bridal Mehandi Reel'
+                      : 'e.g. Intricate Bridal Hand Design'
                   }
-                  value={mediaSrc}
-                  onChange={(e) => {
-                    setMediaSrc(e.target.value);
-                    setFileLabel('');
-                  }}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  maxLength={120}
                   required
                 />
-                <div className="sa-hint">
-                  {mediaType === 'video'
-                    ? 'Paste a direct MP4 / WebM video link (e.g. Cloudinary or CDN video URL).'
-                    : 'Paste a direct image link (e.g. ImgBB, Cloudinary, or Unsplash direct URL).'}
-                </div>
               </div>
-            )}
 
-            {mediaSrc && (
-              <div className="sa-preview-box">
-                {mediaType === 'video' ? (
-                  <video
-                    src={mediaSrc}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="sa-preview-media"
-                    onError={() =>
-                      setFeedback({
-                        type: 'error',
-                        message: 'Video preview failed to load. Please check that this is a direct playable video link.'
-                      })
-                    }
-                  />
-                ) : (
-                  <img
-                    src={mediaSrc}
-                    alt={title || 'Preview'}
-                    className="sa-preview-media"
-                    onError={() =>
-                      setFeedback({
-                        type: 'error',
-                        message: 'Image preview failed to load. Please check the image file or direct URL.'
-                      })
-                    }
-                  />
-                )}
-                <div className="sa-preview-bar">
-                  <span>{fileLabel || `Ready to publish (${mediaType})`}</span>
-                  <button
-                    type="button"
-                    className="sa-clear-btn"
-                    onClick={() => {
-                      setMediaSrc('');
-                      setFileLabel('');
-                      if (fileInputRef.current) fileInputRef.current.value = '';
+              {inputMode === 'upload' ? (
+                <div className="sa-field-group">
+                  <label className="sa-label">
+                    Select {mediaType === 'video' ? 'Video File' : 'Image File'}
+                  </label>
+                  <div
+                    className={`sa-dropzone ${isDragging ? 'dragging' : ''}`}
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDragging(false);
+                      const droppedFile = e.dataTransfer.files?.[0];
+                      handleSelectedFile(droppedFile);
                     }}
                   >
-                    <X size={15} /> Clear
-                  </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept={mediaType === 'image' ? IMAGE_ACCEPT : VIDEO_ACCEPT}
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleSelectedFile(e.target.files?.[0])}
+                    />
+                    <div className="sa-dropzone-icon">
+                      {processingFile ? (
+                        <Loader2 size={22} className="animate-spin" />
+                      ) : mediaType === 'video' ? (
+                        <Video size={22} />
+                      ) : (
+                        <ImageIcon size={22} />
+                      )}
+                    </div>
+                    <div style={{ fontWeight: 600, color: '#fafaf9' }}>
+                      {processingFile
+                        ? 'Preparing file...'
+                        : `Click to browse or drop ${mediaType === 'video' ? 'a video' : 'an image'} here`}
+                    </div>
+                    <div className="sa-hint">
+                      {mediaType === 'video'
+                        ? 'MP4, WEBM, MOV up to 3.2 MB (use Paste URL for larger videos)'
+                        : 'JPG, PNG, WEBP, GIF (auto-optimized for crisp display)'}
+                    </div>
+                  </div>
                 </div>
+              ) : (
+                <div className="sa-field-group">
+                  <label className="sa-label" htmlFor="media-url">
+                    {mediaType === 'video' ? 'Direct Video URL' : 'Direct Image URL'}
+                  </label>
+                  <input
+                    id="media-url"
+                    type="url"
+                    className="sa-input"
+                    placeholder={
+                      mediaType === 'video'
+                        ? 'https://example.com/bridal-mehandi.mp4'
+                        : 'https://i.ibb.co/.../mehandi-design.jpg'
+                    }
+                    value={mediaSrc}
+                    onChange={(e) => {
+                      setMediaSrc(e.target.value);
+                      setFileLabel('');
+                    }}
+                    required
+                  />
+                  <div className="sa-hint">
+                    {mediaType === 'video'
+                      ? 'Paste a direct MP4 / WebM video link (e.g. Cloudinary or CDN video URL).'
+                      : 'Paste a direct image link (e.g. ImgBB, Cloudinary, or Unsplash direct URL).'}
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="sa-btn-gold"
+                disabled={publishing || processingFile}
+              >
+                {publishing ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" /> Publishing...
+                  </>
+                ) : mediaType === 'video' ? (
+                  <>
+                    <Video size={18} /> Publish Video to Gallery
+                  </>
+                ) : (
+                  <>
+                    <ImageIcon size={18} /> Publish Image to Gallery
+                  </>
+                )}
+              </button>
+            </form>
+          </section>
+
+          <aside className="sa-preview-panel">
+            <div className="sa-preview-head">
+              <h3>Live Gallery Preview</h3>
+              <span className="sa-type-pill">{mediaType}</span>
+            </div>
+
+            <div className="sa-card-mockup">
+              {mediaSrc ? (
+                <>
+                  {mediaType === 'video' ? (
+                    <video
+                      src={mediaSrc}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      onError={() =>
+                        setFeedback({
+                          type: 'error',
+                          message:
+                            'Video preview failed to load. Please check that this is a direct playable video link.'
+                        })
+                      }
+                    />
+                  ) : (
+                    <img
+                      src={mediaSrc}
+                      alt={title || 'Gallery preview'}
+                      onError={() =>
+                        setFeedback({
+                          type: 'error',
+                          message:
+                            'Image preview failed to load. Please check the image file or direct URL.'
+                        })
+                      }
+                    />
+                  )}
+                  <div className="sa-card-mockup-overlay">
+                    <div className="sa-card-mockup-title">
+                      {title.trim() || 'Your Design Title'}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="sa-card-empty">
+                  {mediaType === 'video' ? (
+                    <Video size={38} style={{ margin: '0 auto 10px', opacity: 0.55 }} />
+                  ) : (
+                    <ImageIcon size={38} style={{ margin: '0 auto 10px', opacity: 0.55 }} />
+                  )}
+                  <p style={{ fontSize: '0.9rem' }}>
+                    Select or paste {mediaType === 'video' ? 'a video' : 'an image'} to preview how
+                    it will look in the website gallery.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {mediaSrc && (
+              <div className="sa-preview-footer">
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {fileLabel || 'External URL ready'}
+                </span>
+                <button
+                  type="button"
+                  className="sa-clear-btn"
+                  onClick={() => {
+                    setMediaSrc('');
+                    setFileLabel('');
+                    if (fileInputRef.current) fileInputRef.current.value = '';
+                  }}
+                >
+                  <X size={14} /> Clear
+                </button>
               </div>
             )}
 
-            <button
-              type="submit"
-              className="sa-btn-gold"
-              disabled={publishing || processingFile}
-            >
-              {publishing ? (
-                <>
-                  <Loader2 size={18} className="animate-spin" /> Publishing...
-                </>
-              ) : mediaType === 'video' ? (
-                <>
-                  <Video size={18} /> Publish Video to Gallery
-                </>
-              ) : (
-                <>
-                  <ImageIcon size={18} /> Publish Image to Gallery
-                </>
-              )}
-            </button>
-          </form>
-        </section>
+            <div className="sa-rules-note">
+              <ShieldCheck size={18} color="#e8c776" style={{ flexShrink: 0 }} />
+              <span>
+                Owner-only mode: strictly permits publishing images &amp; videos to the gallery.
+              </span>
+            </div>
+          </aside>
+        </div>
 
         {sessionAdded.length > 0 && (
           <section className="sa-session-list">
-            <h3 className="sa-session-title">Added in This Session ({sessionAdded.length})</h3>
+            <h3 className="sa-session-title">Published in This Session ({sessionAdded.length})</h3>
             <div className="sa-session-grid">
               {sessionAdded.map((item) => (
                 <div key={item.id} className="sa-session-card">

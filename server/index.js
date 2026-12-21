@@ -118,9 +118,9 @@ app.delete('/api/designs/:id', async (req, res) => {
   }
 });
 
-app.post('/api/contact', async (req, res) => {
-  const { name, email, date, message } = req.body;
-  
+const sendInquiryEmail = async (req, res) => {
+  const { name, email, countryCode, phone, date, message } = req.body;
+
   const mailOptions = {
     from: process.env.EMAIL_USER,
     to: process.env.EMAIL_RECEIVER || process.env.EMAIL_USER,
@@ -128,6 +128,7 @@ app.post('/api/contact', async (req, res) => {
     text: `
       Name: ${name}
       Email: ${email}
+      Mobile: ${countryCode || ''} ${phone || ''}
       Occasion Date: ${date}
       Message: ${message}
     `
@@ -143,7 +144,10 @@ app.post('/api/contact', async (req, res) => {
     console.error('Email Error:', err);
     res.status(500).json({ error: 'Failed to send email' });
   }
-});
+};
+
+app.post('/api/contact', sendInquiryEmail);
+app.post('/api/send-email', sendInquiryEmail);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

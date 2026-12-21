@@ -1,38 +1,42 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, Star } from 'lucide-react';
 import { SITE_DATA } from '../data';
 
 const iconMap = {
-  Heart: <Heart className="text-primary" size={32} />,
-  Sparkles: <Sparkles className="text-primary" size={32} />,
-  Star: <Star className="text-primary" size={32} />
+  Heart: <Heart size={28} />,
+  Sparkles: <Sparkles size={28} />,
+  Star: <Star size={28} />
 };
 
 const Services = () => {
   return (
-    <section id="services" className="section-padding">
+    <section id="services" className="section-padding services-section">
       <div className="container">
-        <div className="text-center mb-8">
-          <h2 className="text-4xl font-serif font-bold mb-2">Our Special Services</h2>
-          <p className="text-light" style={{ color: 'var(--text-light)', maxWidth: '600px', margin: '0 auto' }}>
-            We offer a wide range of Mehandi services tailored to your specific needs and preferences.
+        <div className="section-header">
+          <span className="section-eyebrow">What We Offer</span>
+          <h2 className="section-title">Our Special Services</h2>
+          <p className="section-subtitle">
+            We offer bespoke Mehandi artistry tailored to your traditions, outfit styling, and
+            celebration moments.
           </p>
+          <div className="gold-divider" />
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="services-grid">
           {SITE_DATA.services.map((service, index) => (
             <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
+              key={service.title}
+              initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
+              transition={{ duration: 0.55, delay: index * 0.1 }}
               viewport={{ once: true }}
-              className="card"
+              className="service-card"
             >
-              <div className="flex justify-center mb-4">{iconMap[service.icon] || <Star className="text-primary" size={32} />}</div>
-              <h3 className="text-2xl font-serif font-bold mb-2">{service.title}</h3>
-              <p style={{ color: 'var(--text-light)' }}>{service.desc}</p>
+              <div className="service-icon-wrap">
+                {iconMap[service.icon] || <Star size={28} />}
+              </div>
+              <h3 className="service-card-title">{service.title}</h3>
+              <p className="service-card-desc">{service.desc}</p>
             </motion.div>
           ))}
         </div>

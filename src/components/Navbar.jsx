@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SITE_DATA } from '../data';
@@ -9,7 +9,7 @@ const Navbar = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 24);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -20,44 +20,45 @@ const Navbar = () => {
     { name: 'Services', href: '#services' },
     { name: 'Gallery', href: '#gallery' },
     { name: 'About', href: '#about' },
-    { name: 'Contact', href: '#contact' },
+    { name: 'Contact', href: '#contact' }
   ];
 
   return (
     <>
       <div className="navbar-wrapper">
-        <nav className={`navbar ${scrolled ? 'nav-scrolled' : 'py-3'}`}>
-          <div className="container flex justify-between items-center" style={{ padding: '0 30px' }}>
-            <div className="flex items-center gap-2">
-              <div style={{ width: '40px', height: '40px', borderRadius: '50%', overflow: 'hidden', border: '1px solid rgba(139, 69, 19, 0.1)' }}>
-                <img src="/logo.png" alt="NF Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <nav className={`navbar ${scrolled ? 'nav-scrolled' : ''}`}>
+          <div className="nav-inner">
+            <a href="#home" className="nav-brand">
+              <div className="nav-logo-ring">
+                <img src="/logo.png" alt={`${SITE_DATA.name} Logo`} />
               </div>
-              <span className="text-2xl font-serif font-bold text-primary tracking-wider" style={{ fontSize: '1.2rem' }}>{SITE_DATA.name}</span>
-            </div>
+              <div>
+                <span className="nav-brand-name">{SITE_DATA.name}</span>
+                <span className="nav-brand-tag">Mehandi Artistry</span>
+              </div>
+            </a>
 
             {/* Desktop Menu */}
-            <div className="hidden-mobile flex items-center gap-8">
+            <div className="nav-links">
               {navLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className="text-dark font-medium"
-                  style={{ color: 'var(--text-dark)', transition: 'color 0.3s', fontSize: '0.95rem' }}
-                  onMouseOver={(e) => e.target.style.color = 'var(--primary)'}
-                  onMouseOut={(e) => e.target.style.color = 'var(--text-dark)'}
-                >
+                <a key={link.name} href={link.href} className="nav-link">
                   {link.name}
                 </a>
               ))}
-              <a href="#contact" className="btn btn-primary" style={{ padding: '8px 25px', fontSize: '0.9rem' }}>Book Now</a>
+              <a href="#contact" className="btn btn-primary btn-sm">
+                Book Now
+              </a>
             </div>
 
             {/* Mobile Menu Toggle */}
-            <div className="hidden-desktop">
-              <button onClick={() => setIsOpen(true)} style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer' }}>
-                <Menu size={24} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="mobile-toggle-btn"
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
+            </button>
           </div>
         </nav>
       </div>
@@ -77,38 +78,52 @@ const Navbar = () => {
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 220 }}
               className="mobile-sidebar"
             >
-              <div className="flex justify-between items-center mb-10">
-                <div className="flex items-center gap-2">
-                  <div style={{ width: '35px', height: '35px', borderRadius: '50%', overflow: 'hidden' }}>
-                    <img src="/logo.png" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <div className="flex justify-between items-center mb-6">
+                <div className="nav-brand">
+                  <div className="nav-logo-ring" style={{ width: '38px', height: '38px' }}>
+                    <img src="/logo.png" alt={`${SITE_DATA.name} Logo`} />
                   </div>
-                  <span className="font-serif font-bold text-primary" style={{ fontSize: '1.1rem' }}>{SITE_DATA.name}</span>
+                  <div>
+                    <span className="nav-brand-name" style={{ fontSize: '1.1rem' }}>
+                      {SITE_DATA.name}
+                    </span>
+                    <span className="nav-brand-tag">Mehandi Artistry</span>
+                  </div>
                 </div>
-                <button onClick={() => setIsOpen(false)} style={{ background: 'none', border: 'none', color: 'var(--text-dark)', cursor: 'pointer' }}>
-                  <X size={24} />
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close menu"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--text-dark)',
+                    cursor: 'pointer',
+                    padding: '4px'
+                  }}
+                >
+                  <X size={22} />
                 </button>
               </div>
 
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col">
                 {navLinks.map((link) => (
                   <a
                     key={link.name}
                     href={link.href}
                     onClick={() => setIsOpen(false)}
-                    className="font-medium"
-                    style={{ color: 'var(--text-dark)', fontSize: '1.2rem', padding: '10px 0', borderBottom: '1px solid #f0f0f0' }}
+                    className="mobile-nav-link"
                   >
                     {link.name}
                   </a>
                 ))}
-                <a 
-                  href="#contact" 
-                  onClick={() => setIsOpen(false)} 
-                  className="btn btn-primary btn-sm" 
-                  style={{ marginTop: '20px', alignSelf: 'flex-start' }}
+                <a
+                  href="#contact"
+                  onClick={() => setIsOpen(false)}
+                  className="btn btn-primary mt-6"
                 >
                   Book Now
                 </a>

@@ -1,58 +1,87 @@
-import React from 'react';
 import { motion } from 'framer-motion';
+import { Calendar, Images, Leaf, Sparkles, Award } from 'lucide-react';
 import { SITE_DATA } from '../data';
 
 const Hero = () => {
+  const highlight = SITE_DATA.hero.highlight;
+  const titleParts = SITE_DATA.hero.title.split(highlight);
+
   return (
-    <section id="home" className="hero-section" style={{ backgroundImage: 'url(/mehandi_hero.png)', backgroundColor: '#000' }}>
-      <div className="hero-overlay" style={{ background: 'linear-gradient(to right, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 100%)' }}></div>
-      <div className="container relative z-10">
-        <div className="max-w-2xl">
+    <section
+      id="home"
+      className="hero-section"
+      style={{ backgroundImage: 'url(/mehandi_hero.png)', backgroundColor: '#140c08' }}
+    >
+      <div className="hero-overlay" />
+      <div className="container">
+        <div className="hero-content">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1 }}
-            style={{ 
-              width: '120px', 
-              height: '120px', 
-              borderRadius: '50%', 
-              overflow: 'hidden', 
-              border: '3px solid var(--primary)', 
-              marginBottom: '2rem',
-              boxShadow: '0 0 30px rgba(139, 69, 19, 0.5)'
-            }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="hero-logo-badge"
           >
-            <img src="/logo.png" alt="NF Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            <div className="hero-logo-img-wrap">
+              <img src="/logo.png" alt={`${SITE_DATA.name} Logo`} />
+            </div>
+            <span className="hero-eyebrow-text">Bridal &amp; Occasion Henna • Est. 2023</span>
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-white text-7xl font-serif font-bold mb-6 leading-tight"
+            transition={{ duration: 0.8, delay: 0.15 }}
+            className="hero-title"
           >
-            {SITE_DATA.hero.title}
+            {titleParts.length > 1 ? (
+              <>
+                {titleParts[0]}
+                <span className="hero-title-highlight">{highlight}</span>
+                {titleParts.slice(1).join(highlight)}
+              </>
+            ) : (
+              SITE_DATA.hero.title
+            )}
           </motion.h1>
-          
+
           <motion.p
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="text-white mb-10 text-xl opacity-90 leading-relaxed"
-            style={{ maxWidth: '600px' }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="hero-description"
           >
             {SITE_DATA.hero.description}
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-            className="flex gap-4"
-            style={{ marginTop: '3rem' }}
+            transition={{ duration: 0.8, delay: 0.45 }}
+            className="hero-actions"
           >
-            <a href="#contact" className="btn btn-primary" style={{ padding: '15px 40px', fontSize: '1.1rem' }}>Book an Appointment</a>
-            <a href="#gallery" className="btn btn-outline" style={{ padding: '15px 40px', fontSize: '1.1rem', color: '#fff', borderColor: '#fff' }}>View Gallery</a>
+            <a href="#contact" className="btn btn-gold">
+              <Calendar size={18} /> Book an Appointment
+            </a>
+            <a href="#gallery" className="btn btn-glass">
+              <Images size={18} /> View Gallery
+            </a>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.9, delay: 0.6 }}
+            className="hero-highlights"
+          >
+            <div className="hero-highlight-item">
+              <Leaf size={16} color="#E8C776" /> 100% Organic Henna
+            </div>
+            <div className="hero-highlight-item">
+              <Sparkles size={16} color="#E8C776" /> Custom Bridal Patterns
+            </div>
+            <div className="hero-highlight-item">
+              <Award size={16} color="#E8C776" /> Rich Deep Stain
+            </div>
           </motion.div>
         </div>
       </div>

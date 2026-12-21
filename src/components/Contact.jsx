@@ -1,6 +1,15 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Phone, Mail, MapPin, MessageSquare, Share2, Globe, Send, Loader2, CheckCircle, Camera } from 'lucide-react';
+import {
+  Phone,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Camera,
+  Send,
+  Loader2,
+  CheckCircle
+} from 'lucide-react';
 import { SITE_DATA } from '../data';
 
 const API_URL = '/api';
@@ -22,14 +31,21 @@ const COUNTRY_CODES = [
 ];
 
 const Contact = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', countryCode: '+91', phone: '', date: '', message: '' });
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    countryCode: '+91',
+    phone: '',
+    date: '',
+    message: ''
+  });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       const response = await fetch(`${API_URL}/send-email`, {
         method: 'POST',
@@ -39,159 +55,207 @@ const Contact = () => {
 
       if (response.ok) {
         setSuccess(true);
-        setFormData({ name: '', email: '', countryCode: '+91', phone: '', date: '', message: '' });
+        setFormData({
+          name: '',
+          email: '',
+          countryCode: '+91',
+          phone: '',
+          date: '',
+          message: ''
+        });
         setTimeout(() => setSuccess(false), 5000);
       } else {
         const errorData = await response.json();
         throw new Error(errorData.error || 'Failed to send inquiry');
       }
     } catch (err) {
-      console.error("Contact Error:", err);
-      alert(err.message || "Could not send your inquiry. Please try again or contact via WhatsApp.");
+      console.error('Contact Error:', err);
+      alert(err.message || 'Could not send your inquiry. Please try again or contact via WhatsApp.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <section id="contact" className="section-padding" style={{ backgroundColor: '#fff' }}>
+    <section id="contact" className="section-padding contact-section">
       <div className="container">
-        <div className="grid grid-cols-2 gap-8">
+        <div className="contact-grid">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.7 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-4xl font-serif font-bold mb-4">Get In Touch</h2>
-            <p className="mb-8" style={{ color: 'var(--text-light)', maxWidth: '500px' }}>
-              Ready to add some magic to your celebration? Fill out the form or contact us 
-              directly to book your session or inquire about pricing.
+            <span className="section-eyebrow">Book Your Date</span>
+            <h2 className="section-title">Get In Touch</h2>
+            <p className="section-subtitle">
+              Ready to add timeless henna elegance to your celebration? Reach out directly or
+              send your event details using the booking form.
             </p>
 
-            <div className="flex flex-col gap-4 mb-8">
-              <div className="flex items-center gap-2">
-                <div className="btn btn-primary" style={{ padding: '10px', borderRadius: '12px' }}>
+            <div className="contact-info-list">
+              <a
+                href={`tel:${SITE_DATA.phone.replace(/[^+\d]/g, '')}`}
+                className="contact-info-card"
+              >
+                <div className="contact-info-icon">
                   <Phone size={20} />
                 </div>
                 <div>
-                  <p className="font-bold">Phone</p>
-                  <p style={{ color: 'var(--text-light)' }}>{SITE_DATA.phone}</p>
+                  <div className="contact-info-label">Phone</div>
+                  <div className="contact-info-value">{SITE_DATA.phone}</div>
                 </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="btn btn-primary" style={{ padding: '10px', borderRadius: '12px' }}>
+              </a>
+
+              <a href={`mailto:${SITE_DATA.email}`} className="contact-info-card">
+                <div className="contact-info-icon">
                   <Mail size={20} />
                 </div>
                 <div>
-                  <p className="font-bold">Email</p>
-                  <p style={{ color: 'var(--text-light)' }}>{SITE_DATA.email}</p>
+                  <div className="contact-info-label">Email</div>
+                  <div className="contact-info-value">{SITE_DATA.email}</div>
                 </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="btn btn-primary" style={{ padding: '10px', borderRadius: '12px' }}>
+              </a>
+
+              <div className="contact-info-card">
+                <div className="contact-info-icon">
                   <MapPin size={20} />
                 </div>
                 <div>
-                  <p className="font-bold">Location</p>
-                  <p style={{ color: 'var(--text-light)' }}>{SITE_DATA.location}</p>
+                  <div className="contact-info-label">Location</div>
+                  <div className="contact-info-value">{SITE_DATA.location}</div>
                 </div>
               </div>
             </div>
 
-            <div className="flex gap-4">
-              <a href={`https://instagram.com/${SITE_DATA.socials.instagram.replace('@','')}`} className="text-primary hover-primary"><MessageSquare size={24} /></a>
-              <a href={`https://wa.me/${SITE_DATA.phone.replace(/[^0-9]/g,'')}`} className="text-primary hover-primary"><Share2 size={24} /></a>
-              <a href="#" className="text-primary hover-primary"><Globe size={24} /></a>
+            <div className="contact-social-row">
+              <a
+                href={`https://instagram.com/${SITE_DATA.socials.instagram.replace('@', '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-social-pill"
+              >
+                <Camera size={16} /> @{SITE_DATA.socials.instagram}
+              </a>
+              <a
+                href={`https://wa.me/${SITE_DATA.phone.replace(/[^0-9]/g, '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-social-pill"
+              >
+                <MessageSquare size={16} /> WhatsApp Us
+              </a>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            transition={{ duration: 0.7, delay: 0.15 }}
             viewport={{ once: true }}
             className="contact-form"
           >
             {success ? (
-              <div className="text-center py-12">
-                <CheckCircle className="mx-auto text-green-500 mb-4" size={60} style={{ color: '#166534' }} />
-                <h3 className="text-2xl font-bold mb-2">Message Sent!</h3>
-                <p style={{ color: 'var(--text-light)' }}>We will get back to you shortly.</p>
-                <button onClick={() => setSuccess(false)} className="btn btn-outline mt-6">Send Another Message</button>
+              <div className="contact-success-box">
+                <CheckCircle size={56} color="#15803d" style={{ margin: '0 auto 16px' }} />
+                <h3 className="text-3xl font-serif font-bold mb-2">Inquiry Sent!</h3>
+                <p style={{ color: 'var(--text-light)' }}>
+                  Thank you for reaching out. We will get back to you shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSuccess(false)}
+                  className="btn btn-outline mt-6"
+                >
+                  Send Another Message
+                </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                  <label>Full Name</label>
-                  <input 
-                    type="text" 
-                    className="form-input" 
-                    placeholder="Your Name" 
-                    value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    required 
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Email Address</label>
-                  <input 
-                    type="email" 
-                    className="form-input" 
-                    placeholder="Your Email" 
-                    value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    required 
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Mobile Number</label>
-                  <div className="flex gap-2">
-                    <select 
-                      className="form-input" 
-                      style={{ width: '130px', padding: '12px 5px' }}
-                      value={formData.countryCode}
-                      onChange={(e) => setFormData({...formData, countryCode: e.target.value})}
-                    >
-                      {COUNTRY_CODES.map(c => (
-                        <option key={c.code} value={c.code}>{c.code} ({c.name})</option>
-                      ))}
-                    </select>
-                    <input 
-                      type="tel" 
-                      className="form-input" 
-                      style={{ flex: 1 }}
-                      placeholder="Your Mobile Number" 
-                      value={formData.phone}
-                      onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                      required 
+                <div className="contact-form-row">
+                  <div className="form-group">
+                    <label htmlFor="contact-name">Full Name</label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      className="form-input"
+                      placeholder="Your Name"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="contact-email">Email Address</label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      className="form-input"
+                      placeholder="Your Email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      required
                     />
                   </div>
                 </div>
+
+                <div className="contact-form-row">
+                  <div className="form-group">
+                    <label htmlFor="contact-phone">Mobile Number</label>
+                    <div className="flex gap-2">
+                      <select
+                        className="form-input"
+                        style={{ width: '115px', padding: '12px 8px', flexShrink: 0 }}
+                        value={formData.countryCode}
+                        onChange={(e) => setFormData({ ...formData, countryCode: e.target.value })}
+                      >
+                        {COUNTRY_CODES.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.code} ({c.name})
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        id="contact-phone"
+                        type="tel"
+                        className="form-input"
+                        style={{ minWidth: 0, flex: 1 }}
+                        placeholder="Mobile Number"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="contact-date">Occasion Date</label>
+                    <input
+                      id="contact-date"
+                      type="date"
+                      className="form-input"
+                      value={formData.date}
+                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                      required
+                    />
+                  </div>
+                </div>
+
                 <div className="form-group">
-                  <label>Occasion Date</label>
-                  <input 
-                    type="date" 
-                    className="form-input" 
-                    value={formData.date}
-                    onChange={(e) => setFormData({...formData, date: e.target.value})}
-                    required 
+                  <label htmlFor="contact-message">Your Message</label>
+                  <textarea
+                    id="contact-message"
+                    className="form-input"
+                    rows="4"
+                    placeholder="Tell us about your ceremony, location, and design preferences..."
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                    required
                   />
                 </div>
-                <div className="form-group">
-                  <label>Your Message</label>
-                  <textarea 
-                    className="form-input" 
-                    rows="4" 
-                    placeholder="Tell us about your requirements..."
-                    value={formData.message}
-                    onChange={(e) => setFormData({...formData, message: e.target.value})}
-                    required
-                  ></textarea>
-                </div>
-                <button type="submit" className="btn btn-primary flex items-center justify-center gap-2" disabled={loading}>
-                  {loading ? <Loader2 className="animate-spin" size={20} /> : <Send size={20} />}
-                  {loading ? 'Sending...' : 'Send Message'}
+
+                <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+                  {loading ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
+                  {loading ? 'Sending Inquiry...' : 'Send Inquiry'}
                 </button>
               </form>
             )}

@@ -1,6 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Loader2, Lock, Crown, Play } from 'lucide-react';
+import { motion } from 'framer-motion';
+import {
+  X,
+  Loader2,
+  Lock,
+  Crown,
+  Play,
+  Image as ImageIcon,
+  Video,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles
+} from 'lucide-react';
 import { SITE_DATA } from '../data';
 
 const API_URL = '/api';
@@ -14,7 +26,8 @@ const isVideoMedia = (item) => {
 const Gallery = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeItem, setActiveItem] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const [activeIndex, setActiveIndex] = useState(-1);
 
   useEffect(() => {
     let active = true;
@@ -37,79 +50,107 @@ const Gallery = () => {
     };
   }, []);
 
+  const counts = useMemo(() => {
+    let videos = 0;
+    let images = 0;
+    for (const item of items) {
+      if (isVideoMedia(item)) videos += 1;
+      else images += 1;
+    }
+    return { all: items.length, image: images, video: videos };
+  }, [items]);
+
+  const filteredItems = useMemo(() => {
+    if (filter === 'all') return items;
+    return items.filter((item) =>
+      filter === 'video' ? isVideoMedia(item) : !isVideoMedia(item)
+    );
+  }, [items, filter]);
+
+  const activeItem = activeIndex >= 0 && activeIndex < filteredItems.length ? filteredItems[activeIndex] : null;
+
   useEffect(() => {
     if (!activeItem) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setActiveItem(null);
+      if (e.key === 'Escape') setActiveIndex(-1);
+      if (e.key === 'ArrowRight' && filteredItems.length > 1) {
+        setActiveIndex((prev) => (prev + 1) % filteredItems.length);
+      }
+      if (e.key === 'ArrowLeft' && filteredItems.length > 1) {
+        setActiveIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeItem]);
+  }, [activeItem, filteredItems.length]);
 
   return (
-    <section id="gallery" className="section-padding" style={{ backgroundColor: '#fff' }}>
+    <section id="gallery" className="section-padding gallery-section">
       <div className="container">
-        <div className="flex justify-between items-center mb-8" style={{ flexWrap: 'wrap', gap: '1rem' }}>
-          <div className="text-left flex items-center gap-4" style={{ flexWrap: 'wrap' }}>
-            <div>
-              <h2 className="text-4xl font-serif font-bold mb-2">Our Masterpieces</h2>
-              <p style={{ color: 'var(--text-light)', maxWidth: '600px' }}>
-                A curated collection of our finest works.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {/* Admin Action Button */}
-              <Link
-                to="/admin"
-                className="flex items-center justify-center"
-                style={{
-                  background: 'var(--white)',
-                  border: '1px solid var(--primary)',
-                  borderRadius: '50%',
-                  width: '45px',
-                  height: '45px',
-                  cursor: 'pointer',
-                  color: 'var(--primary)',
-                  transition: 'all 0.3s ease',
-                  position: 'relative',
-                  zIndex: 10,
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-                title="Admin Login"
-              >
-                <Lock size={20} />
-              </Link>
+        <div className="gallery-header-row">
+          <div>
+            <span className="section-eyebrow">Portfolio</span>
+            <h2 className="section-title" style={{ marginBottom: '8px' }}>
+              Our Masterpieces
+            </h2>
+            <p className="section-subtitle" style={{ maxWidth: '560px' }}>
+              Explore our signature bridal patterns, contemporary Arabic motifs, and henna reels.
+            </p>
+          </div>
 
-              {/* Owner-Only Super Admin Action Button */}
-              <Link
-                to="/super-admin"
-                className="flex items-center gap-1"
-                style={{
-                  background: 'linear-gradient(135deg, #8b4513 0%, #d4af37 100%)',
-                  border: '1px solid #d4af37',
-                  borderRadius: '999px',
-                  height: '45px',
-                  padding: '0 16px',
-                  cursor: 'pointer',
-                  color: '#fff',
-                  fontSize: '0.85rem',
-                  fontWeight: '600',
-                  position: 'relative',
-                  zIndex: 10,
-                  boxShadow: '0 4px 14px rgba(139, 69, 19, 0.25)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center'
-                }}
-                title="Owner Super Admin (Add Images & Videos Only)"
-              >
-                <Crown size={17} />
-                <span>Owner</span>
-              </Link>
-            </div>
+          <div className="gallery-portal-actions">
+            <Link to="/admin" className="portal-icon-btn" title="Admin Dashboard">
+              <Lock size={18} />
+            </Link>
+            <Link
+              to="/super-admin"
+              className="owner-portal-pill"
+              title="Owner Super Admin (Add Images & Videos Only)"
+            >
+              <Crown size={16} />
+              <span>Owner Studio</span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="gallery-controls-row">
+          <div className="gallery-filter-pills" role="tablist" aria-label="Filter gallery media">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter === 'all'}
+              className={`gallery-filter-btn ${filter === 'all' ? 'active' : ''}`}
+              onClick={() => {
+                setFilter('all');
+                setActiveIndex(-1);
+              }}
+            >
+              <Sparkles size={14} /> All ({counts.all})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter === 'image'}
+              className={`gallery-filter-btn ${filter === 'image' ? 'active' : ''}`}
+              onClick={() => {
+                setFilter('image');
+                setActiveIndex(-1);
+              }}
+            >
+              <ImageIcon size={14} /> Photos ({counts.image})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filter === 'video'}
+              className={`gallery-filter-btn ${filter === 'video' ? 'active' : ''}`}
+              onClick={() => {
+                setFilter('video');
+                setActiveIndex(-1);
+              }}
+            >
+              <Video size={14} /> Videos ({counts.video})
+            </button>
           </div>
         </div>
 
@@ -117,21 +158,47 @@ const Gallery = () => {
           <div className="flex justify-center py-8">
             <Loader2 className="animate-spin text-primary" size={40} />
           </div>
+        ) : filteredItems.length === 0 ? (
+          <div
+            style={{
+              textAlign: 'center',
+              padding: '56px 20px',
+              background: 'var(--bg-creme)',
+              borderRadius: '22px',
+              border: '1px solid var(--border-soft)',
+              color: 'var(--text-light)'
+            }}
+          >
+            <p style={{ fontSize: '1.05rem', marginBottom: '12px' }}>
+              No {filter === 'video' ? 'videos' : 'photos'} added yet in this category.
+            </p>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setFilter('all')}
+            >
+              Show All Works
+            </button>
+          </div>
         ) : (
-          <div className="grid grid-cols-3 gap-4">
-            {items.map((item, index) => {
+          <div className="gallery-grid">
+            {filteredItems.map((item, index) => {
               const isVideo = isVideoMedia(item);
               return (
-                <div
-                  key={item._id || index}
+                <motion.div
+                  key={item._id || `${item.title}-${index}`}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: Math.min(index * 0.05, 0.25) }}
+                  viewport={{ once: true }}
                   className="gallery-item"
-                  onClick={() => setActiveItem(item)}
+                  onClick={() => setActiveIndex(index)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setActiveItem(item);
+                      setActiveIndex(index);
                     }
                   }}
                 >
@@ -146,36 +213,20 @@ const Gallery = () => {
                         onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
                         onMouseLeave={(e) => e.currentTarget.pause()}
                       />
-                      <span
-                        style={{
-                          position: 'absolute',
-                          top: '14px',
-                          right: '14px',
-                          background: 'rgba(12, 10, 9, 0.78)',
-                          color: '#d4af37',
-                          border: '1px solid rgba(212, 175, 55, 0.45)',
-                          borderRadius: '999px',
-                          padding: '6px 12px',
-                          fontSize: '0.78rem',
-                          fontWeight: '600',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          zIndex: 5
-                        }}
-                      >
-                        <Play size={13} fill="#d4af37" /> Video
+                      <span className="gallery-media-badge">
+                        <Video size={12} /> Video
+                      </span>
+                      <span className="gallery-play-center">
+                        <Play size={22} fill="currentColor" style={{ marginLeft: '2px' }} />
                       </span>
                     </>
                   ) : (
-                    <img src={item.src} alt={item.title} />
+                    <img src={item.src} alt={item.title} loading="lazy" />
                   )}
                   <div className="gallery-overlay">
-                    <h4 className="text-white font-serif text-2xl" style={{ fontSize: '1.2rem' }}>
-                      {item.title}
-                    </h4>
+                    <h4 className="gallery-item-title">{item.title}</h4>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -185,12 +236,12 @@ const Gallery = () => {
       {/* Lightbox Modal for Full Image / Video Playback */}
       {activeItem && (
         <div
-          onClick={() => setActiveItem(null)}
+          onClick={() => setActiveIndex(-1)}
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(12, 10, 9, 0.88)',
-            backdropFilter: 'blur(6px)',
+            backgroundColor: 'rgba(14, 10, 8, 0.9)',
+            backdropFilter: 'blur(8px)',
             zIndex: 10000,
             display: 'flex',
             alignItems: 'center',
@@ -202,25 +253,25 @@ const Gallery = () => {
             onClick={(e) => e.stopPropagation()}
             style={{
               position: 'relative',
-              maxWidth: '900px',
+              maxWidth: '920px',
               width: '100%',
-              background: '#1c1917',
-              borderRadius: '20px',
-              border: '1px solid rgba(212, 175, 55, 0.3)',
+              background: '#1a1512',
+              borderRadius: '22px',
+              border: '1px solid rgba(232, 199, 118, 0.35)',
               padding: '16px',
-              boxShadow: '0 25px 60px rgba(0, 0, 0, 0.6)'
+              boxShadow: '0 28px 70px rgba(0, 0, 0, 0.65)'
             }}
           >
             <button
               type="button"
-              onClick={() => setActiveItem(null)}
+              onClick={() => setActiveIndex(-1)}
               aria-label="Close preview"
               style={{
                 position: 'absolute',
                 top: '-14px',
                 right: '-14px',
-                width: '38px',
-                height: '38px',
+                width: '40px',
+                height: '40px',
                 borderRadius: '50%',
                 border: '1px solid #d4af37',
                 background: '#0c0a09',
@@ -229,21 +280,77 @@ const Gallery = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                zIndex: 2
+                zIndex: 3
               }}
             >
               <X size={20} />
             </button>
 
+            {filteredItems.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous item"
+                  onClick={() =>
+                    setActiveIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length)
+                  }
+                  style={{
+                    position: 'absolute',
+                    left: '26px',
+                    top: '45%',
+                    transform: 'translateY(-50%)',
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '50%',
+                    border: '1px solid rgba(232, 199, 118, 0.4)',
+                    background: 'rgba(14, 10, 8, 0.72)',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    zIndex: 2
+                  }}
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next item"
+                  onClick={() => setActiveIndex((prev) => (prev + 1) % filteredItems.length)}
+                  style={{
+                    position: 'absolute',
+                    right: '26px',
+                    top: '45%',
+                    transform: 'translateY(-50%)',
+                    width: '42px',
+                    height: '42px',
+                    borderRadius: '50%',
+                    border: '1px solid rgba(232, 199, 118, 0.4)',
+                    background: 'rgba(14, 10, 8, 0.72)',
+                    color: '#fff',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    zIndex: 2
+                  }}
+                >
+                  <ChevronRight size={22} />
+                </button>
+              </>
+            )}
+
             {isVideoMedia(activeItem) ? (
               <video
+                key={activeItem.src}
                 src={activeItem.src}
                 controls
                 autoPlay
                 playsInline
                 style={{
                   width: '100%',
-                  maxHeight: '75vh',
+                  maxHeight: '74vh',
                   borderRadius: '14px',
                   background: '#000',
                   display: 'block'
@@ -255,7 +362,7 @@ const Gallery = () => {
                 alt={activeItem.title}
                 style={{
                   width: '100%',
-                  maxHeight: '75vh',
+                  maxHeight: '74vh',
                   objectFit: 'contain',
                   borderRadius: '14px',
                   background: '#000',
@@ -264,10 +371,21 @@ const Gallery = () => {
               />
             )}
 
-            <div style={{ padding: '14px 6px 4px', color: '#fafaf9', textAlign: 'center' }}>
-              <h4 className="font-serif" style={{ fontSize: '1.25rem', color: '#d4af37' }}>
+            <div
+              style={{
+                padding: '14px 8px 4px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px'
+              }}
+            >
+              <h4 className="font-serif" style={{ fontSize: '1.25rem', color: '#E8C776' }}>
                 {activeItem.title}
               </h4>
+              <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.6)' }}>
+                {activeIndex + 1} / {filteredItems.length}
+              </span>
             </div>
           </div>
         </div>

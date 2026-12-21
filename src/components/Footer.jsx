@@ -4,100 +4,129 @@ import { SITE_DATA } from '../data';
 
 const Footer = () => {
   return (
-    <footer className="py-10" style={{ backgroundColor: '#1a1a1a', color: 'var(--white)', padding: '80px 0' }}>
+    <footer className="site-footer">
       <div className="container">
-        <div className="grid grid-cols-2 gap-12" style={{ alignItems: 'start' }}>
-          
-          {/* Left Column: Social & Contact Links */}
-          <div className="flex flex-col gap-6">
-            <h4 className="text-xl font-serif font-bold mb-4" style={{ letterSpacing: '1px' }}>Connect with Us</h4>
-            
-            <div className="flex flex-col gap-4">
-              <a 
-                href={`https://instagram.com/${SITE_DATA.socials.instagram.replace('@', '')}`} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 hover-primary transition-all group"
-                style={{ textDecoration: 'none', color: 'var(--white)' }}
-              >
-                <div style={{ 
-                  background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
-                  padding: '10px',
-                  borderRadius: '12px',
-                  display: 'flex'
-                }}>
-                  <Camera size={20} />
-                </div>
-                <div className="flex flex-col">
-                  <span style={{ fontSize: '0.9rem', fontWeight: '600' }}>Instagram</span>
-                  <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>@mohit_mehandi</span>
-                </div>
-              </a>
-
-              <a 
-                href={`https://wa.me/${SITE_DATA.phone.replace(/[^0-9]/g, '')}`} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 hover-primary transition-all group"
-                style={{ textDecoration: 'none', color: 'var(--white)' }}
-              >
-                <div style={{ 
-                  background: '#25D366',
-                  padding: '10px',
-                  borderRadius: '12px',
-                  display: 'flex'
-                }}>
-                  <MessageSquare size={20} />
-                </div>
-                <div className="flex flex-col">
-                  <span style={{ fontSize: '0.9rem', fontWeight: '600' }}>WhatsApp</span>
-                  <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>Chat with Mohit</span>
-                </div>
-              </a>
-            </div>
-
-            <div className="flex flex-col gap-3 mt-4" style={{ opacity: 0.8, fontSize: '0.9rem' }}>
-              <div className="flex items-center gap-2"><Phone size={16} className="text-primary" /> {SITE_DATA.phone}</div>
-              <div className="flex items-center gap-2"><Mail size={16} className="text-primary" /> {SITE_DATA.email}</div>
-              <div className="flex items-center gap-2"><MapPin size={16} className="text-primary" /> {SITE_DATA.location}</div>
-            </div>
-          </div>
-
-          {/* Right Column: Brand Info */}
-          <div className="text-right flex flex-col items-end">
-            <div className="flex items-center gap-4 mb-6">
-              <div style={{ width: '70px', height: '70px', borderRadius: '50%', overflow: 'hidden', border: '3px solid var(--primary)', boxShadow: '0 5px 15px rgba(0,0,0,0.2)' }}>
-                <img src="/logo.png" alt="NF Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <div className="footer-grid">
+          {/* Brand Column */}
+          <div>
+            <div className="footer-brand-row">
+              <div className="footer-logo-ring">
+                <img src="/logo.png" alt={`${SITE_DATA.name} Logo`} />
               </div>
-              <span className="text-3xl font-serif font-bold tracking-widest" style={{ color: 'var(--primary)' }}>{SITE_DATA.name.toUpperCase()}</span>
+              <div>
+                <div
+                  className="font-serif font-bold tracking-wider"
+                  style={{ fontSize: '1.55rem', color: 'var(--secondary-light)' }}
+                >
+                  {SITE_DATA.name.toUpperCase()}
+                </div>
+                <div style={{ fontSize: '0.74rem', letterSpacing: '0.16em', opacity: 0.6 }}>
+                  MEHANDI ARTISTRY • EST. 2023
+                </div>
+              </div>
             </div>
-            <p style={{ opacity: 0.7, maxWidth: '400px', lineHeight: '1.8' }}>
-              Redefining mehandi artistry with elegance, passion, and tradition. 
-              We bring the most exquisite bridal and party designs to your doorstep.
+            <p style={{ color: 'rgba(255,255,255,0.68)', lineHeight: '1.8', maxWidth: '340px' }}>
+              Redefining mehandi artistry with elegance, passion, and tradition. Exquisite bridal
+              and occasion henna designs crafted with 100% natural ingredients.
             </p>
-            
-            <div className="mt-10" style={{ opacity: 0.1, width: '100%', borderTop: '1px solid white' }}></div>
-            
-            <p className="mt-4" style={{ opacity: 0.4, fontSize: '0.85rem' }}>
-              &copy; {new Date().getFullYear()} {SITE_DATA.name}. All rights reserved.
-              <br />
-              <span style={{ letterSpacing: '1px' }}>CRAFTED WITH PRECISION</span>
-            </p>
-            <Link
-              to="/super-admin"
-              style={{
-                marginTop: '12px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.78rem',
-                color: '#d4af37',
-                opacity: 0.75
-              }}
-            >
-              <Crown size={13} /> Owner Super Admin
-            </Link>
           </div>
+
+          {/* Navigation Column */}
+          <div>
+            <h4 className="footer-heading">Quick Links</h4>
+            <div className="footer-link-stack">
+              <a href="#home" className="footer-nav-link">Home</a>
+              <a href="#services" className="footer-nav-link">Services</a>
+              <a href="#gallery" className="footer-nav-link">Gallery</a>
+              <a href="#about" className="footer-nav-link">About</a>
+              <a href="#contact" className="footer-nav-link">Book Appointment</a>
+            </div>
+          </div>
+
+          {/* Connect Column */}
+          <div>
+            <h4 className="footer-heading">Connect With Us</h4>
+            <div className="footer-link-stack">
+              <a
+                href={`https://instagram.com/${SITE_DATA.socials.instagram.replace('@', '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-card"
+              >
+                <div
+                  style={{
+                    background:
+                      'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)',
+                    padding: '9px',
+                    borderRadius: '10px',
+                    display: 'flex'
+                  }}
+                >
+                  <Camera size={18} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>Instagram</div>
+                  <div style={{ fontSize: '0.78rem', opacity: 0.65 }}>@{SITE_DATA.socials.instagram}</div>
+                </div>
+              </a>
+
+              <a
+                href={`https://wa.me/${SITE_DATA.phone.replace(/[^0-9]/g, '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-social-card"
+              >
+                <div
+                  style={{
+                    background: '#25D366',
+                    padding: '9px',
+                    borderRadius: '10px',
+                    display: 'flex'
+                  }}
+                >
+                  <MessageSquare size={18} />
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.9rem', fontWeight: 600 }}>WhatsApp</div>
+                  <div style={{ fontSize: '0.78rem', opacity: 0.65 }}>Chat with Mohit</div>
+                </div>
+              </a>
+
+              <div className="flex flex-col gap-1 mt-2" style={{ opacity: 0.78, fontSize: '0.88rem' }}>
+                <div className="flex items-center gap-2">
+                  <Phone size={15} color="#E8C776" /> {SITE_DATA.phone}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail size={15} color="#E8C776" /> {SITE_DATA.email}
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin size={15} color="#E8C776" /> {SITE_DATA.location}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <p style={{ opacity: 0.55, fontSize: '0.84rem' }}>
+            &copy; {new Date().getFullYear()} {SITE_DATA.name}. All rights reserved.
+          </p>
+          <Link
+            to="/super-admin"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '0.82rem',
+              color: 'var(--secondary-light)',
+              padding: '6px 14px',
+              borderRadius: '999px',
+              border: '1px solid rgba(232, 199, 118, 0.25)',
+              background: 'rgba(200, 155, 60, 0.08)'
+            }}
+          >
+            <Crown size={14} /> Owner Super Admin
+          </Link>
         </div>
       </div>
     </footer>

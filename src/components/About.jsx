@@ -1,62 +1,70 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { SITE_DATA } from '../data';
 
 const About = () => {
-  const [happyBrides, setHappyBrides] = useState('0+');
+  const [happyBrides, setHappyBrides] = useState(null);
 
   useEffect(() => {
+    let active = true;
     const fetchStats = async () => {
       try {
         const response = await fetch('/api/stats');
         const data = await response.json();
-        if (data.happyBrides !== undefined) {
+        if (active && typeof data.happyBrides === 'number' && data.happyBrides > 0) {
           setHappyBrides(`${data.happyBrides}+`);
         }
-      } catch (err) {
-        setHappyBrides('0+');
+      } catch {
+        // Fallback to SITE_DATA default stat
       }
     };
     fetchStats();
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
-    <section id="about" className="section-padding" style={{ backgroundColor: '#fffaf5' }}>
+    <section id="about" className="section-padding about-section">
       <div className="container">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="about-grid">
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
+            initial={{ opacity: 0, x: -36 }}
             whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.75 }}
             viewport={{ once: true }}
           >
-            <div className="about-image-container" style={{ maxWidth: '500px', margin: '0 auto' }}>
-              <img src="/mehandi_hero.png" alt="About Mohit" className="rounded-2xl shadow-2xl" style={{ width: '100%' }} />
+            <div className="about-visual-wrap">
+              <div className="about-frame-accent" />
+              <div className="about-image-card">
+                <img src="/mehandi_hero.png" alt="About Mohit" />
+              </div>
             </div>
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 50 }}
+            initial={{ opacity: 0, x: 36 }}
             whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.75 }}
             viewport={{ once: true }}
           >
-            <span className="text-primary font-bold tracking-widest uppercase mb-4 block" style={{ fontSize: '0.9rem' }}>Since 2023</span>
-            <h2 className="text-5xl font-serif font-bold mb-6">{SITE_DATA.about.title}</h2>
-            
-            {SITE_DATA.about.paragraphs.map((p, i) => (
-              <p key={i} className="mb-6" style={{ color: 'var(--text-light)', lineHeight: '1.8', fontSize: '1.1rem' }}>
-                {p}
-              </p>
-            ))}
+            <span className="section-eyebrow">{SITE_DATA.about.subtitle}</span>
+            <h2 className="section-title">{SITE_DATA.about.title}</h2>
 
-            <div className="grid grid-cols-3 gap-4 mt-8">
-              {SITE_DATA.about.stats.map((stat, i) => {
-                const displayValue = stat.label === "Happy Brides" ? happyBrides : stat.value;
+            <div className="about-paragraphs">
+              {SITE_DATA.about.paragraphs.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+
+            <div className="about-stats-grid">
+              {SITE_DATA.about.stats.map((stat) => {
+                const displayValue =
+                  stat.label === 'Happy Brides' && happyBrides ? happyBrides : stat.value;
                 return (
-                  <div key={i} className="text-center p-4 rounded-xl" style={{ backgroundColor: 'white', border: '1px solid #f0f0f0' }}>
-                    <h3 className="text-3xl font-serif font-bold text-primary mb-1">{displayValue}</h3>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-light)', textTransform: 'uppercase', letterSpacing: '1px' }}>{stat.label}</p>
+                  <div key={stat.label} className="about-stat-card">
+                    <h3 className="about-stat-value">{displayValue}</h3>
+                    <p className="about-stat-label">{stat.label}</p>
                   </div>
                 );
               })}
