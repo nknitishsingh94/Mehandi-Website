@@ -31,7 +31,7 @@ const About = () => {
             viewport={{ once: true }}
           >
             <div className="about-image-container" style={{ maxWidth: '500px', margin: '0 auto' }}>
-              <img src="/mehandi_hero.png" alt="About Nargish" className="rounded-2xl shadow-2xl" style={{ width: '100%' }} />
+              <img src="/mehandi_hero.png" alt="About Mohit" className="rounded-2xl shadow-2xl" style={{ width: '100%' }} />
             </div>
           </motion.div>
 

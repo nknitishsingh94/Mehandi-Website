@@ -78,7 +78,7 @@ app.post('/api/contact', async (req, res) => {
   const mailOptions = {
     from: process.env.EMAIL_USER,
     to: process.env.EMAIL_RECEIVER || process.env.EMAIL_USER,
-    subject: `New Inquiry from ${name} - Nargish Mehandi`,
+    subject: `New Inquiry from ${name} - Mohit Mehandi`,
     text: `
       Name: ${name}
       Email: ${email}

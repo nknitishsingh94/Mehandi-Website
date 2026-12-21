@@ -4,7 +4,7 @@ import { Plus, X, Image as ImageIcon, CheckCircle, Loader2, Lock } from 'lucide-
 import { SITE_DATA } from '../data';
 
 const API_URL = '/api';
-const ADMIN_PASSWORD = 'nargish2026'; // Default password
+const ADMIN_PASSWORD = 'mohit2026'; // Default password
 const Gallery = () => {
   const [items, setItems] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -42,7 +42,7 @@ const Gallery = () => {
       setTempPass('');
       setIsModalOpen(true); // Open add design modal
     } else {
-      alert("Wrong password! Try: nargish2026");
+      alert("Wrong password! Try: mohit2026");
     }
   };
 

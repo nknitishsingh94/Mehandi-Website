@@ -12,7 +12,7 @@ function AdminDashboard() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [fetching, setFetching] = useState(true);
   
-  const ADMIN_PASSWORD = 'nargish2026'; // Same as existing password
+  const ADMIN_PASSWORD = 'mohit2026'; // Same as existing password
 
   useEffect(() => {
     const isLogged = sessionStorage.getItem('adminAuth');
@@ -198,7 +198,7 @@ function AdminDashboard() {
         
         <div className="admin-login-box">
           <h1 className="admin-login-title">Admin Login</h1>
-          <p className="admin-login-subtitle">Manage Nargish Mehandi Designs</p>
+          <p className="admin-login-subtitle">Manage Mohit Mehandi Designs</p>
           
           <form onSubmit={handleLogin}>
             <div className="admin-input-group">

@@ -1,17 +1,17 @@
 export const SITE_DATA = {
-  name: "Nargish",
+  name: "Mohit",
   phone: "+91 87959 19866",
   email: "nknitishsingh94@gmail.com",
   location: "Fazilnagar, Kushinagar, India",
   socials: {
-    instagram: "nargish_mehandi",
+    instagram: "mohit_mehandi",
     facebook: "#",
     twitter: "#"
   },
   hero: {
-    title: "Timeless Art by Nargish",
-    highlight: "Nargish",
-    description: "Experience the exquisite beauty of traditional and modern Mehandi designs by Nargish. Crafted with passion, precision, and natural organic mehandi for your wedding, festivals, and celebrations."
+    title: "Timeless Art by Mohit",
+    highlight: "Mohit",
+    description: "Experience the exquisite beauty of traditional and modern Mehandi designs by Mohit. Crafted with passion, precision, and natural organic mehandi for your wedding, festivals, and celebrations."
   },
   services: [
     {
@@ -39,10 +39,10 @@ export const SITE_DATA = {
     { src: "/mehandi_hero.png", title: "Traditional Royal" }
   ],
   about: {
-    title: "About Nargish",
+    title: "About Mohit",
     subtitle: "Crafting Beauty Since 2023",
     paragraphs: [
-      "Welcome to Nargish, where we transform traditional mehandi application into a professional art form. Our journey started with a simple passion for intricate patterns and has evolved into a full-service bridal destination.",
+      "Welcome to Mohit, where we transform traditional mehandi application into a professional art form. Our journey started with a simple passion for intricate patterns and has evolved into a full-service bridal destination.",
       "We use 100% organic, hand-mixed mehandi to ensure the safest and darkest stain possible. Each design is custom-crafted to reflect the personality and heritage of our clients, making every occasion truly unforgettable."
     ],
     stats: [

@@ -30,7 +30,7 @@ const Footer = () => {
                 </div>
                 <div className="flex flex-col">
                   <span style={{ fontSize: '0.9rem', fontWeight: '600' }}>Instagram</span>
-                  <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>@nargish_mehandi</span>
+                  <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>@mohit_mehandi</span>
                 </div>
               </a>
 
@@ -51,7 +51,7 @@ const Footer = () => {
                 </div>
                 <div className="flex flex-col">
                   <span style={{ fontSize: '0.9rem', fontWeight: '600' }}>WhatsApp</span>
-                  <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>Chat with Nargish</span>
+                  <span style={{ fontSize: '0.75rem', opacity: 0.6 }}>Chat with Mohit</span>
                 </div>
               </a>
             </div>
