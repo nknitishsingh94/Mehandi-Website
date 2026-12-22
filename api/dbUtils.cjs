@@ -4,6 +4,8 @@ const dns = require('dns');
 const dotenv = require('dotenv');
 
 let envLoaded = false;
+let lastFailure = null;
+const FAILURE_COOLDOWN_MS = 15000;
 
 const loadEnvFiles = (baseDir) => {
   if (envLoaded) return;
@@ -38,10 +40,47 @@ const getMongoUri = () =>
     ''
   ).trim();
 
+const withHardTimeout = (promise, ms, label) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(label || `Connection timed out after ${ms}ms`));
+    }, ms);
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+
+const tryConnect = async (mongoose, uri, timeoutMs) => {
+  try {
+    await withHardTimeout(
+      mongoose.connect(uri, {
+        serverSelectionTimeoutMS: timeoutMs,
+        connectTimeoutMS: timeoutMs
+      }),
+      timeoutMs + 500,
+      `Database connection timed out after ${timeoutMs}ms`
+    );
+    return { connected: mongoose.connection.readyState === 1 };
+  } catch (err) {
+    if (mongoose.connection.readyState === 2) {
+      mongoose.disconnect().catch(() => {});
+    }
+    throw err;
+  }
+};
+
 const connectMongoose = async (mongoose, baseDir) => {
   loadEnvFiles(baseDir);
 
   if (mongoose.connection.readyState === 1) {
+    lastFailure = null;
     return { connected: true };
   }
 
@@ -54,41 +93,52 @@ const connectMongoose = async (mongoose, baseDir) => {
     };
   }
 
+  if (
+    lastFailure &&
+    lastFailure.uri === uri &&
+    Date.now() - lastFailure.at < FAILURE_COOLDOWN_MS
+  ) {
+    return lastFailure.result;
+  }
+
   try {
     if (mongoose.connection.readyState === 2 && mongoose.connection.asPromise) {
-      await mongoose.connection.asPromise();
+      await withHardTimeout(mongoose.connection.asPromise(), 4000);
       if (mongoose.connection.readyState === 1) {
+        lastFailure = null;
         return { connected: true };
       }
     }
 
-    await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 4500
-    });
-    return { connected: mongoose.connection.readyState === 1 };
+    const res = await tryConnect(mongoose, uri, 4000);
+    lastFailure = null;
+    return res;
   } catch (err) {
     if (uri.startsWith('mongodb+srv://') && /querySrv/i.test(err.message || '')) {
       try {
         dns.setServers(['8.8.8.8', '1.1.1.1']);
-        await mongoose.connect(uri, {
-          serverSelectionTimeoutMS: 3500
-        });
-        return { connected: mongoose.connection.readyState === 1 };
+        const retryRes = await tryConnect(mongoose, uri, 3000);
+        lastFailure = null;
+        return retryRes;
       } catch (retryErr) {
         console.error('DB Connection Retry Error:', retryErr.message);
-        return {
+        const failResult = {
           connected: false,
           reason: 'connection_failed',
           error: `Database connection failed: ${retryErr.message}`
         };
+        lastFailure = { uri, at: Date.now(), result: failResult };
+        return failResult;
       }
     }
     console.error('DB Connection Error:', err.message);
-    return {
+    const failResult = {
       connected: false,
       reason: 'connection_failed',
       error: `Database connection failed: ${err.message}`
     };
+    lastFailure = { uri, at: Date.now(), result: failResult };
+    return failResult;
   }
 };
 
