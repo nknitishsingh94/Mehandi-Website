@@ -1109,6 +1109,152 @@ img, video {
   transform: translateY(-2px);
 }
 
+.advance-select-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--white);
+  border: 1px dashed rgba(122, 59, 30, 0.28);
+  color: var(--text-light);
+  font-size: 0.94rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.advance-stepper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.advance-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+.advance-step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-sand);
+  border: 1px solid var(--border-soft);
+  color: var(--text-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.advance-step.active {
+  color: var(--primary);
+}
+
+.advance-step.active .advance-step-dot {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+.advance-step.done {
+  color: #15803d;
+}
+
+.advance-step.done .advance-step-dot {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.advance-close-panel-btn {
+  margin-left: auto;
+  background: var(--bg-creme);
+  border: 1px solid var(--border-soft);
+  color: var(--text-light);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.advance-close-panel-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.advance-pay-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: var(--bg-sand);
+  border: 1px solid rgba(200, 155, 60, 0.4);
+  margin-bottom: 22px;
+}
+
+.advance-pay-amount-box {
+  background: var(--white);
+  border: 1px solid rgba(122, 59, 30, 0.18);
+  border-radius: 16px;
+  padding: 14px 22px;
+  text-align: right;
+}
+
+.advance-pay-amount-box span {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-light);
+}
+
+.advance-pay-amount-box strong {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  color: var(--primary);
+  line-height: 1.1;
+}
+
+.advance-pay-methods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.advance-pay-method-card {
+  background: var(--bg-creme);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 24px;
+}
+
+.advance-pay-method-card h4 {
+  font-size: 1.12rem;
+  color: var(--text-dark);
+}
+
 /* Reviews Section */
 .reviews-section {
   background: var(--white);
@@ -1781,11 +1927,17 @@ img, video {
   .gallery-grid,
   .advance-packages-grid,
   .advance-receipt-grid,
+  .advance-pay-methods-grid,
   .contact-form-row,
   .footer-grid,
   .grid-cols-2,
   .grid-cols-3 {
     grid-template-columns: 1fr;
+  }
+
+  .advance-pay-amount-box {
+    width: 100%;
+    text-align: left;
   }
 
   .review-marquee-card {
