@@ -19,7 +19,17 @@ const openGraphMetaPlugin = () => ({
   transformIndexHtml(html) {
     const siteUrl = resolveSiteUrl();
     const ogImageUrl = siteUrl ? `${siteUrl}/og-image.jpg` : '/og-image.jpg';
-    const absoluteTags = siteUrl
+    const twitterImageUrl = siteUrl ? `${siteUrl}/twitter-card.jpg` : '/twitter-card.jpg';
+    let domain = '';
+    if (siteUrl) {
+      try {
+        domain = new URL(siteUrl).hostname;
+      } catch {
+        domain = '';
+      }
+    }
+
+    const ogAbsoluteTags = siteUrl
       ? [
           `<link rel="canonical" href="${siteUrl}/" />`,
           `<meta property="og:url" content="${siteUrl}/" />`,
@@ -31,9 +41,20 @@ const openGraphMetaPlugin = () => ({
           .join('\n    ')
       : '';
 
+    const twitterAbsoluteTags = siteUrl
+      ? [
+          domain ? `<meta property="twitter:domain" content="${domain}" />` : '',
+          `<meta property="twitter:url" content="${siteUrl}/" />`
+        ]
+          .filter(Boolean)
+          .join('\n    ')
+      : '';
+
     return html
       .replaceAll('__OG_IMAGE_URL__', ogImageUrl)
-      .replace('<!-- __OG_ABSOLUTE_TAGS__ -->', absoluteTags);
+      .replaceAll('__TWITTER_IMAGE_URL__', twitterImageUrl)
+      .replace('<!-- __OG_ABSOLUTE_TAGS__ -->', ogAbsoluteTags)
+      .replace('<!-- __TWITTER_ABSOLUTE_TAGS__ -->', twitterAbsoluteTags);
   }
 });
 
