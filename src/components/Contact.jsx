@@ -11,6 +11,7 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { SITE_DATA } from '../data';
+import { parseApiResponse } from '../utils/parseApiResponse';
 
 const API_URL = '/api';
 
@@ -65,7 +66,7 @@ const Contact = () => {
         });
         setTimeout(() => setSuccess(false), 5000);
       } else {
-        const errorData = await response.json();
+        const errorData = await parseApiResponse(response);
         throw new Error(errorData.error || 'Failed to send inquiry');
       }
     } catch (err) {

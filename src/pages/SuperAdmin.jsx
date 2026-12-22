@@ -17,6 +17,7 @@ import {
   X,
   ShieldCheck
 } from 'lucide-react';
+import { parseApiResponse } from '../utils/parseApiResponse';
 
 const TOKEN_STORAGE_KEY = 'superAdminToken';
 const MAX_VIDEO_BYTES = 3.2 * 1024 * 1024;
@@ -136,7 +137,7 @@ function SuperAdmin() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password })
       });
-      const data = await res.json();
+      const data = await parseApiResponse(res);
       if (!res.ok || !data.token) {
         setLoginError(data.error || 'Incorrect owner password.');
         return;
@@ -269,7 +270,7 @@ function SuperAdmin() {
         })
       });
 
-      const data = await res.json();
+      const data = await parseApiResponse(res);
       if (res.status === 401) {
         handleLogout();
         setLoginError('Owner session expired. Please log in again.');

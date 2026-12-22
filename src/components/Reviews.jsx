@@ -11,6 +11,7 @@ import {
   Play,
   X
 } from 'lucide-react';
+import { parseApiResponse } from '../utils/parseApiResponse';
 
 const OCCASION_OPTIONS = [
   'Bridal Mehandi',
@@ -72,7 +73,7 @@ const Reviews = () => {
     const loadReviews = async () => {
       try {
         const res = await fetch('/api/reviews');
-        const data = await res.json();
+        const data = await parseApiResponse(res);
         if (active && Array.isArray(data)) {
           setReviews(data);
         }
@@ -155,7 +156,7 @@ const Reviews = () => {
         })
       });
 
-      const data = await res.json();
+      const data = await parseApiResponse(res);
       if (!res.ok) {
         setFeedback({ type: 'error', text: data.error || 'Could not submit your review.' });
         return;

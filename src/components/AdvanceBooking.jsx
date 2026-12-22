@@ -19,6 +19,7 @@ import {
   IndianRupee
 } from 'lucide-react';
 import { SITE_DATA } from '../data';
+import { parseApiResponse } from '../utils/parseApiResponse';
 
 const COUNTRY_CODES = [
   { code: '+91', name: 'India' },
@@ -157,7 +158,7 @@ const AdvanceBooking = () => {
         })
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (!response.ok || !data.booking) {
         setErrorMsg(data.error || 'Could not proceed to payment. Please check your details.');
         return;
@@ -196,7 +197,7 @@ const AdvanceBooking = () => {
           body: JSON.stringify({ upiReference: cleanUtr })
         }
       );
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (!response.ok) {
         setErrorMsg(data.error || 'Could not save UTR reference.');
         return;
