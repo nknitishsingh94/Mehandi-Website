@@ -166,6 +166,20 @@ const AdvanceBooking = () => {
 
       setConfirmedBooking(data.booking);
       setFlowStep('payment');
+
+      try {
+        const draft = {
+          bookingCode: data.booking.bookingCode,
+          phone: data.booking.phone,
+          customerName: data.booking.customerName,
+          packageName: data.booking.packageName
+        };
+        sessionStorage.setItem('mohitVerifiedBookingDraft', JSON.stringify(draft));
+        window.dispatchEvent(new CustomEvent('mohit:booking-created', { detail: draft }));
+      } catch {
+        // Ignore sessionStorage errors
+      }
+
       setTimeout(() => {
         panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 80);
@@ -779,6 +793,10 @@ const AdvanceBooking = () => {
                         <Copy size={16} />
                         {copiedKey === 'receipt' ? 'Copied Details!' : 'Copy Booking Details'}
                       </button>
+
+                      <a href="#reviews" className="btn btn-gold">
+                        <Sparkles size={16} /> Write Verified Review
+                      </a>
 
                       <button type="button" className="btn btn-outline" onClick={resetAll}>
                         Book Another Plan

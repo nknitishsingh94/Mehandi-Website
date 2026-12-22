@@ -15,13 +15,7 @@ const {
 } = superAdminAuth;
 
 const { validateAdvanceBookingPayload, validateUtrPayload, formatAdvanceBookingEmail } = advanceBookingUtils;
-const {
-  validateReviewPayload,
-  createReviewFingerprint,
-  checkReviewRateLimit,
-  recordReviewSubmission,
-  isRecentDuplicateFingerprint
-} = reviewUtils;
+const { verifyBookingForReview, submitVerifiedReview } = reviewUtils;
 const { loadEnvFiles, getMongoUri, connectMongoose } = dbUtils;
 
 loadEnvFiles();
@@ -57,6 +51,8 @@ const reviewSchema = new mongoose.Schema({
   occasion: { type: String, default: 'Bridal Mehandi' },
   message: { type: String, required: true },
   rating: { type: Number, default: 5 },
+  bookingCode: { type: String, sparse: true, unique: true, select: false },
+  verifiedBooking: { type: Boolean, default: true },
   fingerprint: { type: String, index: true, select: false },
   createdAt: { type: Date, default: Date.now }
 });
@@ -89,6 +85,7 @@ const advanceBookingSchema = new mongoose.Schema({
     default: 'pending_whatsapp_upi'
   },
   notes: { type: String, default: '' },
+  hasReviewed: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -143,68 +140,29 @@ app.get('/api/stats', async (req, res) => {
   }
 });
 
-// Reviews API
+// Reviews API (Strictly Booking-Verified Clients Only, 1 Review Per Booking)
 app.get('/api/reviews', async (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   const db = await connectDB();
   if (!db.connected) return res.json([]);
   try {
-    const reviews = await Review.find().select('-fingerprint').sort({ createdAt: -1 }).limit(50);
+    const reviews = await Review.find()
+      .select('-fingerprint -bookingCode')
+      .sort({ createdAt: -1 })
+      .limit(50);
     res.json(reviews || []);
   } catch {
     res.json([]);
   }
 });
 
-app.post('/api/reviews', async (req, res) => {
-  const rateCheck = checkReviewRateLimit(req);
-  if (!rateCheck.allowed) {
-    return res.status(429).json({ error: rateCheck.error });
-  }
+app.post('/api/reviews/verify-booking', (req, res) =>
+  verifyBookingForReview({ req, res, connectDB, AdvanceBooking, Review })
+);
 
-  const validated = validateReviewPayload(req.body || {});
-  if (validated.error) {
-    return res.status(400).json({ error: validated.error });
-  }
-
-  const fingerprint = createReviewFingerprint(validated.name, validated.message);
-  if (isRecentDuplicateFingerprint(fingerprint)) {
-    return res.status(409).json({ error: 'This review has already been submitted.' });
-  }
-
-  const db = await connectDB();
-  if (!db.connected) {
-    return res.status(503).json({ error: db.error || 'Database not configured' });
-  }
-
-  try {
-    const existingDuplicate = await Review.findOne({ fingerprint }).lean();
-    if (existingDuplicate) {
-      return res.status(409).json({ error: 'This exact review already exists.' });
-    }
-
-    const newReview = new Review({ ...validated, fingerprint });
-    await newReview.save();
-    recordReviewSubmission(rateCheck.ip, fingerprint);
-
-    // Increment Happy Brides count for each review too
-    try {
-      await Stat.findOneAndUpdate(
-        { key: 'happyBrides' },
-        { $inc: { value: 1 } },
-        { upsert: true }
-      );
-    } catch (statErr) {
-      console.error('Review counter update failed:', statErr.message);
-    }
-
-    const publicReview = newReview.toObject();
-    delete publicReview.fingerprint;
-    res.status(201).json({ success: true, review: publicReview });
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to save review' });
-  }
-});
+app.post('/api/reviews', (req, res) =>
+  submitVerifiedReview({ req, res, connectDB, AdvanceBooking, Review, Stat })
+);
 
 app.post('/api/super-admin/login', (req, res) => {
   const { password } = req.body || {};
