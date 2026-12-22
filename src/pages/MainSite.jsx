@@ -5,6 +5,7 @@ import Hero from '../components/Hero'
 import Services from '../components/Services'
 import Gallery from '../components/Gallery'
 import AdvanceBooking from '../components/AdvanceBooking'
+import Reviews from '../components/Reviews'
 import About from '../components/About'
 import Contact from '../components/Contact'
 import Footer from '../components/Footer'
@@ -28,6 +29,7 @@ function MainSite() {
         <Services />
         <Gallery />
         <AdvanceBooking />
+        <Reviews />
         <About />
         <Contact />
       </main>

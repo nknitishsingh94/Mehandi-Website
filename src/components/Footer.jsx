@@ -39,6 +39,7 @@ const Footer = () => {
               <a href="#services" className="footer-nav-link">Services</a>
               <a href="#gallery" className="footer-nav-link">Gallery</a>
               <a href="#advance-booking" className="footer-nav-link">Advance Booking (₹1k / ₹2k)</a>
+              <a href="#reviews" className="footer-nav-link">Client Reviews</a>
               <a href="#about" className="footer-nav-link">About</a>
               <a href="#contact" className="footer-nav-link">Book Appointment</a>
             </div>

@@ -9,6 +9,7 @@ const {
   validateMediaPayload
 } = require('../api/superAdminAuth.cjs');
 const { validateAdvanceBookingPayload, formatAdvanceBookingEmail } = require('../api/advanceBookingUtils.cjs');
+const { validateReviewPayload } = require('../api/reviewUtils.cjs');
 require('dotenv').config();
 
 const app = express();
@@ -64,6 +65,16 @@ const advanceBookingSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 const AdvanceBooking = mongoose.model('AdvanceBooking', advanceBookingSchema);
+
+// Review Schema
+const reviewSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  occasion: { type: String, default: 'Bridal Mehandi' },
+  message: { type: String, required: true },
+  rating: { type: Number, default: 5 },
+  createdAt: { type: Date, default: Date.now }
+});
+const Review = mongoose.model('Review', reviewSchema);
 
 // Email Configuration
 const transporter = nodemailer.createTransport({
@@ -212,6 +223,38 @@ app.post('/api/advance-bookings', async (req, res) => {
     savedToDb,
     booking: validated
   });
+});
+
+// Reviews API
+app.get('/api/reviews', async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.json([]);
+  }
+  try {
+    const reviews = await Review.find().sort({ createdAt: -1 }).limit(50);
+    res.json(reviews || []);
+  } catch (err) {
+    console.error('Fetch Reviews Error:', err);
+    res.status(500).json([]);
+  }
+});
+
+app.post('/api/reviews', async (req, res) => {
+  const validated = validateReviewPayload(req.body || {});
+  if (validated.error) {
+    return res.status(400).json({ error: validated.error });
+  }
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const newReview = new Review(validated);
+    await newReview.save();
+    res.status(201).json({ success: true, review: newReview });
+  } catch (err) {
+    console.error('Save Review Error:', err);
+    res.status(500).json({ error: 'Failed to save review' });
+  }
 });
 
 app.post('/api/contact', sendInquiryEmail);

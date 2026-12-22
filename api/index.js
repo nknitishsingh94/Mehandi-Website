@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import superAdminAuth from './superAdminAuth.cjs';
 import advanceBookingUtils from './advanceBookingUtils.cjs';
+import reviewUtils from './reviewUtils.cjs';
 
 const {
   verifyOwnerPassword,
@@ -14,6 +15,7 @@ const {
 } = superAdminAuth;
 
 const { validateAdvanceBookingPayload, formatAdvanceBookingEmail } = advanceBookingUtils;
+const { validateReviewPayload } = reviewUtils;
 
 dotenv.config();
 
@@ -67,6 +69,7 @@ const Stat = mongoose.models.Stat || mongoose.model('Stat', statSchema);
 // Review Schema
 const reviewSchema = new mongoose.Schema({
   name: { type: String, required: true },
+  occasion: { type: String, default: 'Bridal Mehandi' },
   message: { type: String, required: true },
   rating: { type: Number, default: 5 },
   createdAt: { type: Date, default: Date.now }
@@ -151,7 +154,7 @@ app.get('/api/stats', async (req, res) => {
 app.get('/api/reviews', async (req, res) => {
   await connectDB();
   try {
-    const reviews = await Review.find().sort({ createdAt: -1 }).limit(10);
+    const reviews = await Review.find().sort({ createdAt: -1 }).limit(50);
     res.json(reviews || []);
   } catch (err) {
     res.json([]);
@@ -159,20 +162,32 @@ app.get('/api/reviews', async (req, res) => {
 });
 
 app.post('/api/reviews', async (req, res) => {
+  const validated = validateReviewPayload(req.body || {});
+  if (validated.error) {
+    return res.status(400).json({ error: validated.error });
+  }
+
   await connectDB();
+  if (!isConnected) {
+    return res.status(503).json({ error: 'Database not configured' });
+  }
+
   try {
-    const { name, message, rating } = req.body;
-    const newReview = new Review({ name, message, rating });
+    const newReview = new Review(validated);
     await newReview.save();
-    
+
     // Increment Happy Brides count for each review too
-    await Stat.findOneAndUpdate(
-      { key: 'happyBrides' },
-      { $inc: { value: 1 } },
-      { upsert: true }
-    );
-    
-    res.json({ success: true });
+    try {
+      await Stat.findOneAndUpdate(
+        { key: 'happyBrides' },
+        { $inc: { value: 1 } },
+        { upsert: true }
+      );
+    } catch (statErr) {
+      console.error('Review counter update failed:', statErr.message);
+    }
+
+    res.status(201).json({ success: true, review: newReview });
   } catch (err) {
     res.status(500).json({ error: 'Failed to save review' });
   }

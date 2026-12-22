@@ -313,7 +313,7 @@ img, video {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 20px;
 }
 
 .nav-link {
@@ -1109,6 +1109,182 @@ img, video {
   transform: translateY(-2px);
 }
 
+/* Reviews Section */
+.reviews-section {
+  background: var(--white);
+}
+
+.reviews-summary-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 20px 26px;
+  border-radius: 22px;
+  background: var(--bg-creme);
+  border: 1px solid var(--border-soft);
+  margin-bottom: 32px;
+}
+
+.reviews-score-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.reviews-score-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.reviews-score-meta {
+  font-size: 0.84rem;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+.reviews-layout {
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.review-form-card {
+  background: var(--bg-creme);
+  border: 1px solid var(--border-soft);
+  border-radius: 26px;
+  padding: 30px;
+  box-shadow: var(--shadow-soft);
+}
+
+.review-star-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--white);
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(122, 59, 30, 0.16);
+}
+
+.review-star-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  transition: transform 0.15s ease;
+}
+
+.review-star-btn:hover {
+  transform: scale(1.14);
+}
+
+.review-rating-label {
+  margin-left: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.review-feedback-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  margin-bottom: 16px;
+}
+
+.review-feedback-alert.success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.review-feedback-alert.error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.reviews-list-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.review-card {
+  background: var(--bg-creme);
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 8px 24px rgba(35, 24, 18, 0.04);
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+
+.review-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(200, 155, 60, 0.45);
+}
+
+.review-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.review-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.review-author-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.25;
+}
+
+.review-meta-line {
+  font-size: 0.78rem;
+  color: var(--text-light);
+}
+
+.review-message-text {
+  color: var(--text-dark);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.reviews-empty-card {
+  text-align: center;
+  padding: 56px 24px;
+  border-radius: 24px;
+  background: var(--bg-creme);
+  border: 1px dashed rgba(122, 59, 30, 0.28);
+}
+
 /* About Section */
 .about-section {
   background: var(--bg-sand);
@@ -1453,7 +1629,8 @@ img, video {
   }
 
   .about-grid,
-  .contact-grid {
+  .contact-grid,
+  .reviews-layout {
     grid-template-columns: 1fr;
     gap: 36px;
   }
@@ -1463,7 +1640,7 @@ img, video {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .nav-links {
     display: none;
   }
@@ -1490,11 +1667,16 @@ img, video {
   .gallery-grid,
   .advance-packages-grid,
   .advance-receipt-grid,
+  .reviews-list-grid,
   .contact-form-row,
   .footer-grid,
   .grid-cols-2,
   .grid-cols-3 {
     grid-template-columns: 1fr;
+  }
+
+  .review-form-card {
+    padding: 22px 18px;
   }
 
   .advance-booking-panel {

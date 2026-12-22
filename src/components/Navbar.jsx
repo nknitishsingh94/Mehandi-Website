@@ -20,6 +20,7 @@ const Navbar = () => {
     { name: 'Services', href: '#services' },
     { name: 'Gallery', href: '#gallery' },
     { name: 'Advance Pay', href: '#advance-booking' },
+    { name: 'Reviews', href: '#reviews' },
     { name: 'About', href: '#about' },
     { name: 'Contact', href: '#contact' }
   ];
