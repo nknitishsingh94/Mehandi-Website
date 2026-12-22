@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const dns = require('dns');
 const dotenv = require('dotenv');
 
 let envLoaded = false;
@@ -62,10 +63,26 @@ const connectMongoose = async (mongoose, baseDir) => {
     }
 
     await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 8000
+      serverSelectionTimeoutMS: 4500
     });
     return { connected: mongoose.connection.readyState === 1 };
   } catch (err) {
+    if (uri.startsWith('mongodb+srv://') && /querySrv/i.test(err.message || '')) {
+      try {
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+        await mongoose.connect(uri, {
+          serverSelectionTimeoutMS: 3500
+        });
+        return { connected: mongoose.connection.readyState === 1 };
+      } catch (retryErr) {
+        console.error('DB Connection Retry Error:', retryErr.message);
+        return {
+          connected: false,
+          reason: 'connection_failed',
+          error: `Database connection failed: ${retryErr.message}`
+        };
+      }
+    }
     console.error('DB Connection Error:', err.message);
     return {
       connected: false,

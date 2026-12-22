@@ -1,5 +1,5 @@
-import app from './index.js';
-import dbUtils from './dbUtils.cjs';
+import app from '../api/index.js';
+import dbUtils from '../api/dbUtils.cjs';
 
 const { loadEnvFiles, getMongoUri } = dbUtils;
 loadEnvFiles();
