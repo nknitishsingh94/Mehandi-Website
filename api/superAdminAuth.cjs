@@ -9,7 +9,7 @@ const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|ogv)$/i;
 const BLOCKED_EXT_RE = /\.(pdf|txt|html|htm|js|mjs|json|xml|svg|zip|rar|doc|docx|xls|xlsx|ppt|pptx|mp3|wav|aac|m4a|flac)$/i;
 
 const getOwnerPassword = () =>
-  process.env.SUPER_ADMIN_PASSWORD || process.env.OWNER_PASSWORD || 'mohitowner2026';
+  process.env.SUPER_ADMIN_PASSWORD || process.env.OWNER_PASSWORD || 'MohitOwner@2026';
 
 const getTokenSecret = () =>
   process.env.SUPER_ADMIN_SECRET || `${getOwnerPassword()}::mohit-mehandi-owner-v1`;
