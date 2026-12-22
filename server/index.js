@@ -3,12 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const nodemailer = require('nodemailer');
-const {
-  verifyOwnerPassword,
-  createOwnerToken,
-  requireOwnerAuth,
-  validateMediaPayload
-} = require('../api/superAdminAuth.cjs');
+const { registerSuperAdminRoutes } = require('../api/superAdminAuth.cjs');
 const { validateAdvanceBookingPayload, validateUtrPayload, formatAdvanceBookingEmail } = require('../api/advanceBookingUtils.cjs');
 const { verifyBookingForReview, submitVerifiedReview } = require('../api/reviewUtils.cjs');
 const { loadEnvFiles, connectMongoose } = require('../api/dbUtils.cjs');
@@ -107,44 +102,7 @@ app.get('/api/designs', async (req, res) => {
   }
 });
 
-app.post('/api/super-admin/login', (req, res) => {
-  const { password } = req.body || {};
-  if (!verifyOwnerPassword(password)) {
-    return res.status(401).json({ error: 'Invalid owner password' });
-  }
-  res.json({ success: true, token: createOwnerToken() });
-});
-
-app.get('/api/super-admin/verify', requireOwnerAuth, (req, res) => {
-  res.json({ authenticated: true, role: 'owner' });
-});
-
-// Super Admin (Owner-Only): Strictly Adding Images & Videos Only
-app.post('/api/super-admin/media', requireOwnerAuth, async (req, res) => {
-  const validated = validateMediaPayload(req.body || {});
-  if (validated.error) {
-    return res.status(400).json({ error: validated.error });
-  }
-
-  const db = await connectDB();
-  if (!db.connected) {
-    return res.status(503).json({ error: db.error || 'Database not configured' });
-  }
-
-  try {
-    const newDesign = new Design({
-      title: validated.title,
-      src: validated.src,
-      mediaType: validated.mediaType,
-      addedBy: 'super-admin'
-    });
-    await newDesign.save();
-    res.status(201).json({ success: true, design: newDesign });
-  } catch (err) {
-    console.error('Super Admin Media Save Error:', err);
-    res.status(500).json({ error: 'Failed to save media' });
-  }
-});
+registerSuperAdminRoutes(app, { connectDB, Design });
 
 app.post('/api/designs', async (req, res) => {
   const db = await connectDB();

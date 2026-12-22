@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Camera, MessageSquare, MapPin, Mail, Phone, Crown } from 'lucide-react';
 import { SITE_DATA } from '../data';
+import { useOwnerDevice } from '../utils/ownerAccess';
 
 const Footer = () => {
+  const { isOwnerDevice } = useOwnerDevice();
   return (
     <footer className="site-footer">
       <div className="container">
@@ -113,22 +115,24 @@ const Footer = () => {
           <p style={{ opacity: 0.55, fontSize: '0.84rem' }}>
             &copy; {new Date().getFullYear()} {SITE_DATA.name}. All rights reserved.
           </p>
-          <Link
-            to="/super-admin"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '0.82rem',
-              color: 'var(--secondary-light)',
-              padding: '6px 14px',
-              borderRadius: '999px',
-              border: '1px solid rgba(232, 199, 118, 0.25)',
-              background: 'rgba(200, 155, 60, 0.08)'
-            }}
-          >
-            <Crown size={14} /> Owner Super Admin
-          </Link>
+          {isOwnerDevice && (
+            <Link
+              to="/super-admin"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '0.82rem',
+                color: 'var(--secondary-light)',
+                padding: '6px 14px',
+                borderRadius: '999px',
+                border: '1px solid rgba(232, 199, 118, 0.25)',
+                background: 'rgba(200, 155, 60, 0.08)'
+              }}
+            >
+              <Crown size={14} /> Owner Super Admin
+            </Link>
+          )}
         </div>
       </div>
     </footer>

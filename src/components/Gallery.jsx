@@ -13,6 +13,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { SITE_DATA } from '../data';
+import { useOwnerDevice } from '../utils/ownerAccess';
 
 const API_URL = '/api';
 
@@ -27,6 +28,7 @@ const Gallery = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
   const [activeIndex, setActiveIndex] = useState(-1);
+  const { isOwnerDevice } = useOwnerDevice();
 
   useEffect(() => {
     let active = true;
@@ -97,16 +99,18 @@ const Gallery = () => {
             </p>
           </div>
 
-          <div className="gallery-portal-actions">
-            <Link
-              to="/super-admin"
-              className="owner-portal-pill"
-              title="Owner Super Admin (Add Images & Videos Only)"
-            >
-              <Crown size={16} />
-              <span>Owner Studio</span>
-            </Link>
-          </div>
+          {isOwnerDevice && (
+            <div className="gallery-portal-actions">
+              <Link
+                to="/super-admin"
+                className="owner-portal-pill"
+                title="Owner Super Admin (Add Images & Videos Only)"
+              >
+                <Crown size={16} />
+                <span>Owner Studio</span>
+              </Link>
+            </div>
+          )}
         </div>
 
         <div className="gallery-controls-row">

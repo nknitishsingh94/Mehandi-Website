@@ -7,12 +7,7 @@ import advanceBookingUtils from './advanceBookingUtils.cjs';
 import reviewUtils from './reviewUtils.cjs';
 import dbUtils from './dbUtils.cjs';
 
-const {
-  verifyOwnerPassword,
-  createOwnerToken,
-  requireOwnerAuth,
-  validateMediaPayload
-} = superAdminAuth;
+const { registerSuperAdminRoutes } = superAdminAuth;
 
 const { validateAdvanceBookingPayload, validateUtrPayload, formatAdvanceBookingEmail } = advanceBookingUtils;
 const { verifyBookingForReview, submitVerifiedReview } = reviewUtils;
@@ -164,43 +159,7 @@ app.post('/api/reviews', (req, res) =>
   submitVerifiedReview({ req, res, connectDB, AdvanceBooking, Review, Stat })
 );
 
-app.post('/api/super-admin/login', (req, res) => {
-  const { password } = req.body || {};
-  if (!verifyOwnerPassword(password)) {
-    return res.status(401).json({ error: 'Invalid owner password' });
-  }
-  res.json({ success: true, token: createOwnerToken() });
-});
-
-app.get('/api/super-admin/verify', requireOwnerAuth, (req, res) => {
-  res.json({ authenticated: true, role: 'owner' });
-});
-
-// Super Admin (Owner-Only): Strictly Adding Images & Videos Only
-app.post('/api/super-admin/media', requireOwnerAuth, async (req, res) => {
-  const validated = validateMediaPayload(req.body || {});
-  if (validated.error) {
-    return res.status(400).json({ error: validated.error });
-  }
-
-  const db = await connectDB();
-  if (!db.connected) {
-    return res.status(503).json({ error: db.error || 'Database not configured' });
-  }
-
-  try {
-    const newDesign = new Design({
-      title: validated.title,
-      src: validated.src,
-      mediaType: validated.mediaType,
-      addedBy: 'super-admin'
-    });
-    await newDesign.save();
-    res.status(201).json({ success: true, design: newDesign });
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to save media' });
-  }
-});
+registerSuperAdminRoutes(app, { connectDB, Design });
 
 app.post('/api/designs', async (req, res) => {
   const db = await connectDB();

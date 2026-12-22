@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   Crown,
   Image as ImageIcon,
@@ -18,6 +18,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { parseApiResponse } from '../utils/parseApiResponse';
+import { useOwnerDevice, clearOwnerDeviceAccess } from '../utils/ownerAccess';
 
 const TOKEN_STORAGE_KEY = 'superAdminToken';
 const MAX_VIDEO_BYTES = 3.2 * 1024 * 1024;
@@ -78,6 +79,8 @@ const compressImageToDataUrl = async (file) => {
 };
 
 function SuperAdmin() {
+  const navigate = useNavigate();
+  const { checking: checkingDevice, isOwnerDevice, deviceToken } = useOwnerDevice();
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_STORAGE_KEY) || '');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [verifying, setVerifying] = useState(true);
@@ -134,7 +137,10 @@ function SuperAdmin() {
     try {
       const res = await fetch('/api/super-admin/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-owner-device-token': deviceToken
+        },
         body: JSON.stringify({ password })
       });
       const data = await parseApiResponse(res);
@@ -795,6 +801,21 @@ function SuperAdmin() {
     }
   `;
 
+  if (checkingDevice) {
+    return (
+      <div className="sa-page">
+        <style dangerouslySetInnerHTML={{ __html: styles }} />
+        <div className="sa-center-wrap">
+          <Loader2 size={28} className="animate-spin" color="#8b7355" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!isOwnerDevice) {
+    return <Navigate to="/" replace />;
+  }
+
   if (verifying) {
     return (
       <div className="sa-page">
@@ -899,6 +920,18 @@ function SuperAdmin() {
           <Link to="/#gallery" className="sa-pill-link">
             <Sparkles size={15} /> View Gallery
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              clearOwnerDeviceAccess();
+              navigate('/', { replace: true });
+            }}
+            className="sa-pill-link"
+            style={{ background: 'transparent', cursor: 'pointer' }}
+            title="Hide Owner Studio from this browser"
+          >
+            <EyeOff size={15} /> Hide Device
+          </button>
           <button type="button" onClick={handleLogout} className="sa-logout-btn">
             <LogOut size={16} /> Logout
           </button>
