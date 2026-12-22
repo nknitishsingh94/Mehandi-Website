@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -8,23 +9,26 @@ const {
   requireOwnerAuth,
   validateMediaPayload
 } = require('../api/superAdminAuth.cjs');
-const { validateAdvanceBookingPayload, formatAdvanceBookingEmail } = require('../api/advanceBookingUtils.cjs');
+const { validateAdvanceBookingPayload, validateUtrPayload, formatAdvanceBookingEmail } = require('../api/advanceBookingUtils.cjs');
 const { validateReviewPayload } = require('../api/reviewUtils.cjs');
-require('dotenv').config();
+const { loadEnvFiles, connectMongoose } = require('../api/dbUtils.cjs');
+
+const rootDir = path.resolve(__dirname, '..');
+loadEnvFiles(rootDir);
 
 const app = express();
 app.use(express.json({ limit: '6mb' }));
 app.use(cors());
 
-// MongoDB Connection
-const mongoURI = process.env.MONGO_URI;
-if (!mongoURI) {
-  console.error('CRITICAL: MONGO_URI is not defined in .env file');
-}
+const connectDB = () => connectMongoose(mongoose, rootDir);
 
-mongoose.connect(mongoURI)
-  .then(() => console.log('MongoDB Connected'))
-  .catch(err => console.error('MongoDB Connection Error:', err));
+connectDB().then((status) => {
+  if (status.connected) {
+    console.log('MongoDB Connected');
+  } else {
+    console.error('MongoDB Connection Status:', status.error);
+  }
+});
 
 // Design Schema
 const designSchema = new mongoose.Schema({
@@ -87,6 +91,8 @@ const transporter = nodemailer.createTransport({
 
 // API Routes
 app.get('/api/designs', async (req, res) => {
+  const db = await connectDB();
+  if (!db.connected) return res.json([]);
   try {
     const designs = await Design.find().sort({ createdAt: -1 });
     // Always return an array, even if empty
@@ -116,6 +122,11 @@ app.post('/api/super-admin/media', requireOwnerAuth, async (req, res) => {
     return res.status(400).json({ error: validated.error });
   }
 
+  const db = await connectDB();
+  if (!db.connected) {
+    return res.status(503).json({ error: db.error || 'Database not configured' });
+  }
+
   try {
     const newDesign = new Design({
       title: validated.title,
@@ -132,6 +143,10 @@ app.post('/api/super-admin/media', requireOwnerAuth, async (req, res) => {
 });
 
 app.post('/api/designs', async (req, res) => {
+  const db = await connectDB();
+  if (!db.connected) {
+    return res.status(503).json({ error: db.error || 'Database not configured' });
+  }
   try {
     const { title, src, mediaType } = req.body;
     if (!title || !src) return res.status(400).json({ error: 'Missing fields' });
@@ -150,6 +165,10 @@ app.post('/api/designs', async (req, res) => {
 });
 
 app.delete('/api/designs/:id', async (req, res) => {
+  const db = await connectDB();
+  if (!db.connected) {
+    return res.status(503).json({ error: db.error || 'Database not configured' });
+  }
   try {
     const deletedDesign = await Design.findByIdAndDelete(req.params.id);
     if (!deletedDesign) return res.status(404).json({ error: 'Design not found' });
@@ -195,7 +214,8 @@ app.post('/api/advance-bookings', async (req, res) => {
   }
 
   let savedToDb = false;
-  if (mongoose.connection.readyState === 1) {
+  const db = await connectDB();
+  if (db.connected) {
     try {
       const bookingDoc = new AdvanceBooking(validated);
       await bookingDoc.save();
@@ -225,9 +245,44 @@ app.post('/api/advance-bookings', async (req, res) => {
   });
 });
 
+app.patch('/api/advance-bookings/:bookingCode/utr', async (req, res) => {
+  const bookingCode = String(req.params.bookingCode || '').trim();
+  if (!/^MM-\d{4}-\d{4}$/.test(bookingCode)) {
+    return res.status(400).json({ error: 'Invalid booking code.' });
+  }
+  const validated = validateUtrPayload(req.body || {});
+  if (validated.error) {
+    return res.status(400).json({ error: validated.error });
+  }
+
+  let updatedInDb = false;
+  const db = await connectDB();
+  if (db.connected) {
+    try {
+      const updated = await AdvanceBooking.findOneAndUpdate(
+        { bookingCode },
+        { upiReference: validated.upiReference, paymentStatus: 'utr_submitted' },
+        { new: true }
+      );
+      updatedInDb = Boolean(updated);
+    } catch (err) {
+      console.error('UTR update error:', err.message);
+    }
+  }
+
+  res.json({
+    success: true,
+    updatedInDb,
+    bookingCode,
+    upiReference: validated.upiReference,
+    paymentStatus: 'utr_submitted'
+  });
+});
+
 // Reviews API
 app.get('/api/reviews', async (req, res) => {
-  if (mongoose.connection.readyState !== 1) {
+  const db = await connectDB();
+  if (!db.connected) {
     return res.json([]);
   }
   try {
@@ -244,8 +299,9 @@ app.post('/api/reviews', async (req, res) => {
   if (validated.error) {
     return res.status(400).json({ error: validated.error });
   }
-  if (mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ error: 'Database not connected' });
+  const db = await connectDB();
+  if (!db.connected) {
+    return res.status(503).json({ error: db.error || 'Database not connected' });
   }
   try {
     const newReview = new Review(validated);

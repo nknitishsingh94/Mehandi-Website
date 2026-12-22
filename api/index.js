@@ -2,10 +2,10 @@ import express from 'express';
 import nodemailer from 'nodemailer';
 import cors from 'cors';
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
 import superAdminAuth from './superAdminAuth.cjs';
 import advanceBookingUtils from './advanceBookingUtils.cjs';
 import reviewUtils from './reviewUtils.cjs';
+import dbUtils from './dbUtils.cjs';
 
 const {
   verifyOwnerPassword,
@@ -14,38 +14,17 @@ const {
   validateMediaPayload
 } = superAdminAuth;
 
-const { validateAdvanceBookingPayload, formatAdvanceBookingEmail } = advanceBookingUtils;
+const { validateAdvanceBookingPayload, validateUtrPayload, formatAdvanceBookingEmail } = advanceBookingUtils;
 const { validateReviewPayload } = reviewUtils;
+const { loadEnvFiles, getMongoUri, connectMongoose } = dbUtils;
 
-dotenv.config();
+loadEnvFiles();
 
 const app = express();
 app.use(express.json({ limit: '6mb' }));
 app.use(cors());
 
-// MongoDB Connection Logic
-const MONGODB_URI = process.env.MONGODB_URI;
-let isConnected = false;
-
-const connectDB = async () => {
-  if (isConnected) return true;
-  if (!MONGODB_URI) return false;
-  
-  try {
-    if (mongoose.connection.readyState === 1) {
-      isConnected = true;
-      return true;
-    }
-    await mongoose.connect(MONGODB_URI, {
-      serverSelectionTimeoutMS: 5000 
-    });
-    isConnected = true;
-    return true;
-  } catch (err) {
-    console.error('DB Connection Error:', err.message);
-    return false;
-  }
-};
+const connectDB = () => connectMongoose(mongoose);
 
 // Design Schema
 const designSchema = new mongoose.Schema({
@@ -110,8 +89,14 @@ const AdvanceBooking =
   mongoose.models.AdvanceBooking || mongoose.model('AdvanceBooking', advanceBookingSchema);
 
 // Routes
-app.get('/api', (req, res) => {
-  res.json({ status: 'Active', database: isConnected ? 'Connected' : 'Standby' });
+app.get(['/api', '/api/health'], async (req, res) => {
+  const db = await connectDB();
+  res.json({
+    status: 'Active',
+    database: db.connected ? 'Connected' : 'Disconnected',
+    configured: Boolean(getMongoUri()),
+    error: db.connected ? null : db.error
+  });
 });
 
 app.get('/api/test', (req, res) => {
@@ -167,9 +152,9 @@ app.post('/api/reviews', async (req, res) => {
     return res.status(400).json({ error: validated.error });
   }
 
-  await connectDB();
-  if (!isConnected) {
-    return res.status(503).json({ error: 'Database not configured' });
+  const db = await connectDB();
+  if (!db.connected) {
+    return res.status(503).json({ error: db.error || 'Database not configured' });
   }
 
   try {
@@ -212,9 +197,9 @@ app.post('/api/super-admin/media', requireOwnerAuth, async (req, res) => {
     return res.status(400).json({ error: validated.error });
   }
 
-  await connectDB();
-  if (!isConnected) {
-    return res.status(503).json({ error: 'Database not configured' });
+  const db = await connectDB();
+  if (!db.connected) {
+    return res.status(503).json({ error: db.error || 'Database not configured' });
   }
 
   try {
@@ -232,9 +217,9 @@ app.post('/api/super-admin/media', requireOwnerAuth, async (req, res) => {
 });
 
 app.post('/api/designs', async (req, res) => {
-  await connectDB();
-  if (!isConnected) {
-    return res.status(503).json({ error: 'Database not configured' });
+  const db = await connectDB();
+  if (!db.connected) {
+    return res.status(503).json({ error: db.error || 'Database not configured' });
   }
 
   try {
@@ -252,9 +237,9 @@ app.post('/api/designs', async (req, res) => {
 });
 
 app.delete('/api/designs/:id', async (req, res) => {
-  await connectDB();
-  if (!isConnected) {
-    return res.status(503).json({ error: 'Database not configured' });
+  const db = await connectDB();
+  if (!db.connected) {
+    return res.status(503).json({ error: db.error || 'Database not configured' });
   }
 
   try {
@@ -272,8 +257,8 @@ app.post('/api/advance-bookings', async (req, res) => {
   }
 
   let savedToDb = false;
-  await connectDB();
-  if (isConnected) {
+  const db = await connectDB();
+  if (db.connected) {
     try {
       const bookingDoc = new AdvanceBooking(validated);
       await bookingDoc.save();
@@ -304,6 +289,40 @@ app.post('/api/advance-bookings', async (req, res) => {
     success: true,
     savedToDb,
     booking: validated
+  });
+});
+
+app.patch('/api/advance-bookings/:bookingCode/utr', async (req, res) => {
+  const bookingCode = String(req.params.bookingCode || '').trim();
+  if (!/^MM-\d{4}-\d{4}$/.test(bookingCode)) {
+    return res.status(400).json({ error: 'Invalid booking code.' });
+  }
+  const validated = validateUtrPayload(req.body || {});
+  if (validated.error) {
+    return res.status(400).json({ error: validated.error });
+  }
+
+  let updatedInDb = false;
+  const db = await connectDB();
+  if (db.connected) {
+    try {
+      const updated = await AdvanceBooking.findOneAndUpdate(
+        { bookingCode },
+        { upiReference: validated.upiReference, paymentStatus: 'utr_submitted' },
+        { new: true }
+      );
+      updatedInDb = Boolean(updated);
+    } catch (err) {
+      console.error('UTR update error:', err.message);
+    }
+  }
+
+  res.json({
+    success: true,
+    updatedInDb,
+    bookingCode,
+    upiReference: validated.upiReference,
+    paymentStatus: 'utr_submitted'
   });
 });
 

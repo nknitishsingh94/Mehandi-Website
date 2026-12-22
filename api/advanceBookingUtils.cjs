@@ -103,8 +103,17 @@ const formatAdvanceBookingEmail = (booking) => {
   ].join('\n');
 };
 
+const validateUtrPayload = (body = {}) => {
+  const upiReference = sanitizeText(body.upiReference, 80);
+  if (upiReference.length < 4) {
+    return { error: 'Please enter a valid UPI Transaction / UTR ID (at least 4 characters).' };
+  }
+  return { upiReference };
+};
+
 module.exports = {
   ADVANCE_PACKAGES,
   validateAdvanceBookingPayload,
+  validateUtrPayload,
   formatAdvanceBookingEmail
 };
