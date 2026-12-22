@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Star,
   Quote,
@@ -9,17 +9,15 @@ import {
   MessageSquareHeart,
   Pause,
   Play,
-  X
+  X,
+  ShieldCheck
 } from 'lucide-react';
 import { parseApiResponse } from '../utils/parseApiResponse';
+import reviewRules from '../../api/reviewRules.cjs';
 
-const OCCASION_OPTIONS = [
-  'Bridal Mehandi',
-  '5-Person Combo',
-  'Arabic Mehandi',
-  'Engagement & Party',
-  'Festival / Other'
-];
+const { ALLOWED_OCCASIONS, validateReviewFields } = reviewRules;
+const LIVE_POLL_INTERVAL_MS = 8000;
+const BROADCAST_CHANNEL_NAME = 'mohit_mehandi_reviews';
 
 const RATING_LABELS = {
   1: 'Needs Improvement',
@@ -52,40 +50,105 @@ const formatDate = (dateVal) => {
   }
 };
 
+const getReviewKey = (r) => r?._id || `${r?.name || ''}::${r?.message || ''}`;
+
 const Reviews = () => {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [starFilter, setStarFilter] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [selectedReview, setSelectedReview] = useState(null);
+  const [newLiveNotice, setNewLiveNotice] = useState(false);
 
   // Public Review Form State
   const [name, setName] = useState('');
-  const [occasion, setOccasion] = useState(OCCASION_OPTIONS[0]);
+  const [occasion, setOccasion] = useState(ALLOWED_OCCASIONS[0]);
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // Honeypot field for bots
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
+  const knownKeysRef = useRef(new Set());
+  const noticeTimerRef = useRef(null);
+
+  // Initial load + visibility-aware real-time polling + cross-tab instant sync
   useEffect(() => {
     let active = true;
-    const loadReviews = async () => {
+
+    const triggerLiveNotice = () => {
+      if (!active) return;
+      setNewLiveNotice(true);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = setTimeout(() => {
+        if (active) setNewLiveNotice(false);
+      }, 4000);
+    };
+
+    const syncReviews = async ({ notifyOnNew = false } = {}) => {
       try {
-        const res = await fetch('/api/reviews');
+        const res = await fetch('/api/reviews', { cache: 'no-store' });
         const data = await parseApiResponse(res);
-        if (active && Array.isArray(data)) {
-          setReviews(data);
+        if (!active || !Array.isArray(data)) return;
+
+        const nextKeys = new Set(data.map(getReviewKey));
+        if (notifyOnNew && knownKeysRef.current.size > 0) {
+          const hasNew = data.some((item) => !knownKeysRef.current.has(getReviewKey(item)));
+          if (hasNew) triggerLiveNotice();
         }
+        knownKeysRef.current = nextKeys;
+        setReviews(data);
       } catch (err) {
-        console.error('Error fetching reviews:', err);
+        console.error('Error syncing reviews:', err);
       } finally {
         if (active) setLoading(false);
       }
     };
-    loadReviews();
+
+    syncReviews({ notifyOnNew: false });
+
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncReviews({ notifyOnNew: true });
+      }
+    }, LIVE_POLL_INTERVAL_MS);
+
+    const onVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        syncReviews({ notifyOnNew: true });
+      }
+    };
+
+    window.addEventListener('focus', onVisibilityOrFocus);
+    document.addEventListener('visibilitychange', onVisibilityOrFocus);
+
+    let channel = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+        channel.onmessage = (event) => {
+          const incoming = event?.data?.review;
+          if (!active || !incoming) return;
+          const key = getReviewKey(incoming);
+          if (!knownKeysRef.current.has(key)) {
+            knownKeysRef.current.add(key);
+            setReviews((prev) => [incoming, ...prev]);
+            triggerLiveNotice();
+          }
+        };
+      } catch {
+        channel = null;
+      }
+    }
+
     return () => {
       active = false;
+      clearInterval(intervalId);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      window.removeEventListener('focus', onVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
+      if (channel) channel.close();
     };
   }, []);
 
@@ -131,15 +194,16 @@ const Reviews = () => {
     e.preventDefault();
     setFeedback({ type: '', text: '' });
 
-    const cleanName = name.trim();
-    const cleanMessage = message.trim();
+    const validation = validateReviewFields({
+      name,
+      occasion,
+      rating,
+      message,
+      website
+    });
 
-    if (cleanName.length < 2) {
-      setFeedback({ type: 'error', text: 'Please enter your name (at least 2 characters).' });
-      return;
-    }
-    if (cleanMessage.length < 5) {
-      setFeedback({ type: 'error', text: 'Please write at least 5 characters in your review.' });
+    if (validation.error) {
+      setFeedback({ type: 'error', text: validation.error });
       return;
     }
 
@@ -149,10 +213,11 @@ const Reviews = () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: cleanName,
-          occasion,
-          rating,
-          message: cleanMessage
+          name: validation.name,
+          occasion: validation.occasion,
+          rating: validation.rating,
+          message: validation.message,
+          website
         })
       });
 
@@ -164,23 +229,36 @@ const Reviews = () => {
 
       const savedReview = data.review || {
         _id: `local-${Date.now()}`,
-        name: cleanName,
-        occasion,
-        rating,
-        message: cleanMessage,
+        name: validation.name,
+        occasion: validation.occasion,
+        rating: validation.rating,
+        message: validation.message,
         createdAt: new Date().toISOString()
       };
 
+      knownKeysRef.current.add(getReviewKey(savedReview));
       setReviews((prev) => [savedReview, ...prev]);
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        try {
+          const ch = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+          ch.postMessage({ review: savedReview });
+          ch.close();
+        } catch {
+          // Ignore BroadcastChannel errors
+        }
+      }
+
       setName('');
-      setOccasion(OCCASION_OPTIONS[0]);
+      setOccasion(ALLOWED_OCCASIONS[0]);
       setRating(5);
       setMessage('');
+      setWebsite('');
       setStarFilter(0);
       setIsPaused(false);
       setFeedback({
         type: 'success',
-        text: 'Thank you! Your review is now live in the showcase above.'
+        text: 'Thank you! Your review is live in the showcase above.'
       });
     } catch {
       setFeedback({
@@ -247,35 +325,43 @@ const Reviews = () => {
           <span className="section-eyebrow">Client Love</span>
           <h2 className="section-title">Client Reviews &amp; Experiences</h2>
           <p className="section-subtitle">
-            Watch real client reviews glide smoothly below — anyone can share their Mehandi
-            experience and join our live review showcase.
+            Real-time verified client feedback gliding smoothly below — anyone can share genuine
+            Mehandi experiences here.
           </p>
           <div className="gold-divider" />
         </div>
 
-        {/* Summary, Star Filters & Circular Motion Controls */}
+        {/* Summary, Live Status, Star Filters & Circular Motion Controls */}
         <div className="reviews-summary-bar">
           <div className="reviews-score-box">
             <span className="reviews-score-num">{stats.count > 0 ? stats.average : 'New'}</span>
             <div>
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    size={16}
-                    fill={
-                      stats.count === 0 || star <= Math.round(Number(stats.average))
-                        ? '#C89B3C'
-                        : 'none'
-                    }
-                    color="#C89B3C"
-                  />
-                ))}
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star
+                      key={star}
+                      size={16}
+                      fill={
+                        stats.count === 0 || star <= Math.round(Number(stats.average))
+                          ? '#C89B3C'
+                          : 'none'
+                      }
+                      color="#C89B3C"
+                    />
+                  ))}
+                </div>
+                <span className="reviews-live-pill">
+                  <span className="reviews-live-dot" /> Live
+                </span>
+                {newLiveNotice && (
+                  <span className="reviews-new-toast">New review added!</span>
+                )}
               </div>
               <div className="reviews-score-meta">
                 {stats.count > 0
-                  ? `Based on ${stats.count} ${stats.count === 1 ? 'review' : 'reviews'}`
-                  : 'Be the first to rate us'}
+                  ? `Based on ${stats.count} ${stats.count === 1 ? 'review' : 'reviews'} • Auto-updating`
+                  : 'Be the first to rate us • Auto-updating'}
               </div>
             </div>
           </div>
@@ -333,7 +419,7 @@ const Reviews = () => {
             <p style={{ color: 'var(--text-light)', maxWidth: '420px', margin: '0 auto' }}>
               {starFilter > 0
                 ? 'Switch back to All reviews or add your own review below.'
-                : 'Be the first client to submit a review below — it will appear right here in the circular showcase!'}
+                : 'Be the first client to submit a review below — it will appear right here in real time!'}
             </p>
             {starFilter > 0 && (
               <button
@@ -368,15 +454,20 @@ const Reviews = () => {
 
         {/* Open Public Review Submission Card */}
         <div className="review-form-card review-form-centered">
-          <div className="flex items-center gap-2 mb-2">
-            <MessageSquareHeart size={21} color="#7A3B1E" />
-            <h3 className="font-serif" style={{ fontSize: '1.55rem', color: 'var(--text-dark)' }}>
-              Write a Review
-            </h3>
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <div className="flex items-center gap-2">
+              <MessageSquareHeart size={21} color="#7A3B1E" />
+              <h3 className="font-serif" style={{ fontSize: '1.55rem', color: 'var(--text-dark)' }}>
+                Write a Review
+              </h3>
+            </div>
+            <span className="review-shield-note">
+              <ShieldCheck size={14} /> Spam &amp; Abuse Protected
+            </span>
           </div>
           <p style={{ color: 'var(--text-light)', fontSize: '0.92rem', marginBottom: '20px' }}>
-            Anyone who experienced Mohit Mehandi can share feedback here — it publishes straight to
-            the moving showcase above.
+            Share honest feedback about our Mehandi stain, detailing, and service — it appears
+            live for everyone immediately.
           </p>
 
           {feedback.text && (
@@ -393,6 +484,18 @@ const Reviews = () => {
           )}
 
           <form onSubmit={handleSubmit}>
+            {/* Honeypot input hidden from real users */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="review-honeypot"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+
             <div className="form-group">
               <label>Your Rating</label>
               <div className="review-star-picker" onMouseLeave={() => setHoverRating(0)}>
@@ -428,7 +531,8 @@ const Reviews = () => {
                   placeholder="e.g. Priya Sharma"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  maxLength={80}
+                  minLength={2}
+                  maxLength={50}
                   required
                 />
               </div>
@@ -441,7 +545,7 @@ const Reviews = () => {
                   value={occasion}
                   onChange={(e) => setOccasion(e.target.value)}
                 >
-                  {OCCASION_OPTIONS.map((item) => (
+                  {ALLOWED_OCCASIONS.map((item) => (
                     <option key={item} value={item}>
                       {item}
                     </option>
@@ -454,25 +558,30 @@ const Reviews = () => {
               <div className="flex justify-between items-center">
                 <label htmlFor="review-message">Your Review</label>
                 <span style={{ fontSize: '0.76rem', color: 'var(--text-light)' }}>
-                  {message.length}/500
+                  {message.length}/400
                 </span>
               </div>
               <textarea
                 id="review-message"
                 rows="3"
                 className="form-input"
-                placeholder="How was the design, stain color, and overall experience?"
+                placeholder="Write at least 10 characters about the design, stain color, and experience..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                maxLength={500}
+                minLength={10}
+                maxLength={400}
                 required
               />
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-light)', marginTop: '6px' }}>
+                Genuine reviews only — website links, phone numbers, dummy text &amp; abusive
+                language are automatically blocked.
+              </div>
             </div>
 
             <button type="submit" className="btn btn-primary w-full" disabled={submitting}>
               {submitting ? (
                 <>
-                  <Loader2 className="animate-spin" size={18} /> Publishing Review...
+                  <Loader2 className="animate-spin" size={18} /> Publishing Live...
                 </>
               ) : (
                 <>
@@ -500,10 +609,7 @@ const Reviews = () => {
             padding: '20px'
           }}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="review-modal-card"
-          >
+          <div onClick={(e) => e.stopPropagation()} className="review-modal-card">
             <button
               type="button"
               onClick={() => setSelectedReview(null)}

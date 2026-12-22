@@ -15,7 +15,13 @@ const {
 } = superAdminAuth;
 
 const { validateAdvanceBookingPayload, validateUtrPayload, formatAdvanceBookingEmail } = advanceBookingUtils;
-const { validateReviewPayload } = reviewUtils;
+const {
+  validateReviewPayload,
+  createReviewFingerprint,
+  checkReviewRateLimit,
+  recordReviewSubmission,
+  isRecentDuplicateFingerprint
+} = reviewUtils;
 const { loadEnvFiles, getMongoUri, connectMongoose } = dbUtils;
 
 loadEnvFiles();
@@ -51,6 +57,7 @@ const reviewSchema = new mongoose.Schema({
   occasion: { type: String, default: 'Bridal Mehandi' },
   message: { type: String, required: true },
   rating: { type: Number, default: 5 },
+  fingerprint: { type: String, index: true, select: false },
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -104,20 +111,21 @@ app.get('/api/test', (req, res) => {
 });
 
 app.get('/api/designs', async (req, res) => {
-  await connectDB();
+  const db = await connectDB();
+  if (!db.connected) return res.json([]);
   try {
     const designs = await Design.find().sort({ createdAt: -1 });
     res.json(designs || []);
-  } catch (err) {
-    res.json([]); 
+  } catch {
+    res.json([]);
   }
 });
 
 // Get Stats
 app.get('/api/stats', async (req, res) => {
-  await connectDB();
+  const db = await connectDB();
+  if (!db.connected) return res.json({ happyBrides: 0 });
   try {
-    // Force reset for one time if needed, or just fin
     let stats = await Stat.findOne({ key: 'happyBrides' });
     
     if (stats && stats.value > 10) {
@@ -130,26 +138,38 @@ app.get('/api/stats', async (req, res) => {
       await stats.save();
     }
     res.json({ happyBrides: stats.value });
-  } catch (err) {
+  } catch {
     res.json({ happyBrides: 0 });
   }
 });
 
 // Reviews API
 app.get('/api/reviews', async (req, res) => {
-  await connectDB();
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const db = await connectDB();
+  if (!db.connected) return res.json([]);
   try {
-    const reviews = await Review.find().sort({ createdAt: -1 }).limit(50);
+    const reviews = await Review.find().select('-fingerprint').sort({ createdAt: -1 }).limit(50);
     res.json(reviews || []);
-  } catch (err) {
+  } catch {
     res.json([]);
   }
 });
 
 app.post('/api/reviews', async (req, res) => {
+  const rateCheck = checkReviewRateLimit(req);
+  if (!rateCheck.allowed) {
+    return res.status(429).json({ error: rateCheck.error });
+  }
+
   const validated = validateReviewPayload(req.body || {});
   if (validated.error) {
     return res.status(400).json({ error: validated.error });
+  }
+
+  const fingerprint = createReviewFingerprint(validated.name, validated.message);
+  if (isRecentDuplicateFingerprint(fingerprint)) {
+    return res.status(409).json({ error: 'This review has already been submitted.' });
   }
 
   const db = await connectDB();
@@ -158,8 +178,14 @@ app.post('/api/reviews', async (req, res) => {
   }
 
   try {
-    const newReview = new Review(validated);
+    const existingDuplicate = await Review.findOne({ fingerprint }).lean();
+    if (existingDuplicate) {
+      return res.status(409).json({ error: 'This exact review already exists.' });
+    }
+
+    const newReview = new Review({ ...validated, fingerprint });
     await newReview.save();
+    recordReviewSubmission(rateCheck.ip, fingerprint);
 
     // Increment Happy Brides count for each review too
     try {
@@ -172,7 +198,9 @@ app.post('/api/reviews', async (req, res) => {
       console.error('Review counter update failed:', statErr.message);
     }
 
-    res.status(201).json({ success: true, review: newReview });
+    const publicReview = newReview.toObject();
+    delete publicReview.fingerprint;
+    res.status(201).json({ success: true, review: publicReview });
   } catch (err) {
     res.status(500).json({ error: 'Failed to save review' });
   }

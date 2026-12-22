@@ -10,7 +10,13 @@ const {
   validateMediaPayload
 } = require('../api/superAdminAuth.cjs');
 const { validateAdvanceBookingPayload, validateUtrPayload, formatAdvanceBookingEmail } = require('../api/advanceBookingUtils.cjs');
-const { validateReviewPayload } = require('../api/reviewUtils.cjs');
+const {
+  validateReviewPayload,
+  createReviewFingerprint,
+  checkReviewRateLimit,
+  recordReviewSubmission,
+  isRecentDuplicateFingerprint
+} = require('../api/reviewUtils.cjs');
 const { loadEnvFiles, connectMongoose } = require('../api/dbUtils.cjs');
 
 const rootDir = path.resolve(__dirname, '..');
@@ -76,6 +82,7 @@ const reviewSchema = new mongoose.Schema({
   occasion: { type: String, default: 'Bridal Mehandi' },
   message: { type: String, required: true },
   rating: { type: Number, default: 5 },
+  fingerprint: { type: String, index: true, select: false },
   createdAt: { type: Date, default: Date.now }
 });
 const Review = mongoose.model('Review', reviewSchema);
@@ -281,12 +288,13 @@ app.patch('/api/advance-bookings/:bookingCode/utr', async (req, res) => {
 
 // Reviews API
 app.get('/api/reviews', async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
   const db = await connectDB();
   if (!db.connected) {
     return res.json([]);
   }
   try {
-    const reviews = await Review.find().sort({ createdAt: -1 }).limit(50);
+    const reviews = await Review.find().select('-fingerprint').sort({ createdAt: -1 }).limit(50);
     res.json(reviews || []);
   } catch (err) {
     console.error('Fetch Reviews Error:', err);
@@ -295,18 +303,38 @@ app.get('/api/reviews', async (req, res) => {
 });
 
 app.post('/api/reviews', async (req, res) => {
+  const rateCheck = checkReviewRateLimit(req);
+  if (!rateCheck.allowed) {
+    return res.status(429).json({ error: rateCheck.error });
+  }
+
   const validated = validateReviewPayload(req.body || {});
   if (validated.error) {
     return res.status(400).json({ error: validated.error });
   }
+
+  const fingerprint = createReviewFingerprint(validated.name, validated.message);
+  if (isRecentDuplicateFingerprint(fingerprint)) {
+    return res.status(409).json({ error: 'This review has already been submitted.' });
+  }
+
   const db = await connectDB();
   if (!db.connected) {
     return res.status(503).json({ error: db.error || 'Database not connected' });
   }
   try {
-    const newReview = new Review(validated);
+    const existingDuplicate = await Review.findOne({ fingerprint }).lean();
+    if (existingDuplicate) {
+      return res.status(409).json({ error: 'This exact review already exists.' });
+    }
+
+    const newReview = new Review({ ...validated, fingerprint });
     await newReview.save();
-    res.status(201).json({ success: true, review: newReview });
+    recordReviewSubmission(rateCheck.ip, fingerprint);
+
+    const publicReview = newReview.toObject();
+    delete publicReview.fingerprint;
+    res.status(201).json({ success: true, review: publicReview });
   } catch (err) {
     console.error('Save Review Error:', err);
     res.status(500).json({ error: 'Failed to save review' });
